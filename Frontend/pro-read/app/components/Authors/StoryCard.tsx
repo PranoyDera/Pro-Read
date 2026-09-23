@@ -35,12 +35,12 @@ export const StoryCard: React.FC<StoryCardProps> = ({
     <motion.div
       whileHover={{ y: -3 }}
       className={cn(
-        "group rounded-[8px] border border-white/10 bg-[#0b1223] overflow-hidden shadow-lg hover:border-indigo-500/40 transition-all flex flex-col sm:flex-row",
+        "group h-[240px] sm:h-[220px] w-full rounded-[8px] border border-white/10 bg-[#0b1223] overflow-hidden shadow-lg hover:border-indigo-500/40 transition-all flex flex-col sm:flex-row",
         className
       )}
     >
       {/* Story Book Cover */}
-      <div className="sm:w-48 h-56 sm:h-auto relative overflow-hidden shrink-0 bg-gradient-to-br from-indigo-950/80 via-slate-900 to-purple-950/70 flex items-center justify-center">
+      <div className="sm:w-48 h-44 sm:h-full relative overflow-hidden shrink-0 bg-gradient-to-br from-indigo-950/80 via-slate-900 to-purple-950/70 flex items-center justify-center">
         {story.coverImage && story.coverImage.trim() !== "" ? (
           <img
             src={story.coverImage}
@@ -65,20 +65,20 @@ export const StoryCard: React.FC<StoryCardProps> = ({
       </div>
 
       {/* Story Content & Metadata */}
-      <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
-        <div className="space-y-2">
+      <div className="p-5 flex-1 flex flex-col justify-between overflow-hidden">
+        <div className="space-y-1.5">
           <div className="flex items-start justify-between gap-2">
-            <div>
-              <h3 className="text-[18px] font-bold text-white group-hover:text-indigo-300 transition-colors font-inter leading-snug">
+            <div className="overflow-hidden">
+              <h3 className="text-[17px] font-bold text-white group-hover:text-indigo-300 transition-colors font-inter truncate">
                 {story.title}
               </h3>
-              <p className="text-xs text-indigo-300/80 font-medium mt-1">{story.subtitle}</p>
+              <p className="text-xs text-indigo-300/80 font-medium truncate mt-0.5">{story.subtitle}</p>
             </div>
 
             {onToggleBookmark && (
               <button
                 onClick={(e) => onToggleBookmark(story.id, e)}
-                className="text-slate-400 hover:text-amber-300 transition-colors p-1"
+                className="text-slate-400 hover:text-amber-300 transition-colors p-1 shrink-0"
                 title={isBookmarked ? "Remove from Library" : "Bookmark Story"}
               >
                 <Bookmark
@@ -91,13 +91,13 @@ export const StoryCard: React.FC<StoryCardProps> = ({
             )}
           </div>
 
-          <p className="text-xs text-slate-300 line-clamp-3 leading-relaxed">
+          <p className="text-xs text-slate-300 line-clamp-2 leading-relaxed">
             {story.excerpt}
           </p>
         </div>
 
         {/* Story Stats Footer */}
-        <div className="space-y-3 pt-3 border-t border-white/5">
+        <div className="space-y-2 pt-2 border-t border-white/5">
           <div className="flex items-center justify-between text-xs text-slate-400">
             <span className="flex items-center gap-1">
               <Clock className="w-3.5 h-3.5 text-indigo-400" />

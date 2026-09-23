@@ -29,4 +29,5 @@ export const checkDbConnection = async () => {
   }
 };
 
+export { pool };
 export default pool;

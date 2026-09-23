@@ -10,6 +10,7 @@ export type StoryItem = {
   genre: string;
   read_time: string;
   status: "draft" | "published";
+  series_id?: number | null;
   is_blocked?: boolean;
   is_deleted?: boolean;
   author_name?: string;
@@ -71,6 +72,11 @@ export type SingleDraftResponse = {
 
 export type PublishedStoriesResponse = {
   stories: StoryItem[];
+};
+
+export type FeaturedStoryResponse = {
+  story: StoryItem | null;
+  message?: string;
 };
 
 export type DraftsResponse = {
@@ -141,7 +147,7 @@ export const getPublishedStories = async (): Promise<PublishedStoriesResponse> =
 
 // 1.1 Get Featured Story
 export const getFeaturedStory = async (): Promise<StoryItem | null> => {
-  const response = await axiosInstance.get<{ story: StoryItem | null }>(
+  const response = await axiosInstance.get<FeaturedStoryResponse>(
     API_ENDPOINTS.stories.featured
   );
   return response.data.story || null;
@@ -305,8 +311,30 @@ export const reportStory = async (
   return response.data;
 };
 
+export interface TopStoriesResponse {
+  message?: string;
+  days: number;
+  limit: number;
+  count: number;
+  stories: StoryItem[];
+}
+
+// 13. Get Top Stories (read by most users in duration)
+export const getTopStories = async (params?: {
+  days?: number;
+  limit?: number;
+}): Promise<TopStoriesResponse> => {
+  const response = await axiosInstance.get<TopStoriesResponse>(
+    API_ENDPOINTS.stories.top,
+    { params }
+  );
+  return response.data;
+};
+
 export const storyService = {
   getPublishedStories,
+  getFeaturedStory,
+  getTopStories,
   getMyDrafts,
   getMyPublishedStories,
   getSingleStory,

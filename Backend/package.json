@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "nodemon ./src/server.js",
     "start": "node ./src/server.js",
-    "migrate:achievements": "node ./src/migrations/seedAchievements.js"
+    "migrate:achievements": "node ./src/migrations/seedAchievements.js",
+    "migrate:series": "node ./src/migrations/seedSeriesAndStories.js"
   },
   "keywords": [],
   "author": "",

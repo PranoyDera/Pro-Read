@@ -38,5 +38,20 @@ export const API_ENDPOINTS = {
     report: (id: string | number) => `/api/stories/${id}/report`,
     block: (id: string | number) => `/api/stories/${id}/block`,
     featured: "/api/stories/featured",
+    top: "/api/stories/top",
+    topConfig: "/api/stories/top/config",
+  },
+  series: {
+    base: "/api/series",
+    mySeries: "/api/series/my-series",
+    single: (id: string | number) => `/api/series/${id}`,
+    addStory: (seriesId: string | number) => `/api/series/${seriesId}/stories`,
+    removeStory: (seriesId: string | number, storyId: string | number) => `/api/series/${seriesId}/stories/${storyId}`,
+  },
+  curatedCollection: {
+    base: "/api/curated-collection",
+  },
+  staffPicks: {
+    base: "/api/staff-picks",
   },
 } as const;

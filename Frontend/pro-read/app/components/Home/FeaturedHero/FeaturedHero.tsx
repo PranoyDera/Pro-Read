@@ -23,7 +23,7 @@ export default function FeaturedHero() {
     const loadFeatured = async () => {
       try {
         const story = await getFeaturedStory();
-        if (isMounted) {
+        if (isMounted && story) {
           setFeatured(story);
         }
       } catch (err) {
@@ -41,9 +41,10 @@ export default function FeaturedHero() {
   }, []);
 
   const defaultBg =
-    "https://lh3.googleusercontent.com/aida-public/AB6AXuASD68jX8EfeviU3FU6S_qXqk6VQgiyi5s7VTq9UKp7vHHbOKOg-uL3TbPpHtCFNCx95nhzbySatU8J1ihpiKcWb0p1gykuGrmSPfM1MQlQLRBWuxxwote1NvX-yTy5mGjF8CmT0nsnRNbsEoxnCx1ivSdoGIPsbSmSN94XpLIIkcOBbgtC25TaP1msZ3I4petJOX80iCo-0k5zBnbI4smi1T8wSQPL3sG4upgijblhSEEvo7MFjg0yFcj1FGqqpY8kkQIgkucjAWXo";
+    "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1600&q=85";
 
-  const coverUrl = featured?.cover_pic || defaultBg;
+  // Use cover_pic of the featured story; fallback to defaultBg if missing
+  const coverUrl = featured?.cover_pic?.trim() || defaultBg;
   const eyebrow = featured ? (featured.genre ? `${featured.genre.toUpperCase()} • FEATURED` : "FEATURED STORY") : fallbackFeaturedStory.eyebrow;
 
   // Split title if long enough, else fallback
@@ -80,9 +81,10 @@ export default function FeaturedHero() {
           backgroundImage: `url('${coverUrl}')`,
         }}
       />
-      <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(4,8,18,0.96)_0%,rgba(6,11,22,0.88)_33%,rgba(8,13,24,0.48)_62%,rgba(8,13,24,0.2)_100%)]" />
-      <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(5,10,21,0.2)_0%,rgba(7,10,20,0)_42%,rgba(4,8,18,0.18)_64%,rgba(3,6,14,0.82)_100%)]" />
-      <div className="absolute inset-x-0 bottom-0 h-28 bg-[linear-gradient(180deg,transparent,rgba(3,6,14,0.95))]" />
+      {/* Lightened gradient overlays to let the cover picture shine through vibrantly */}
+      <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(4,8,18,0.78)_0%,rgba(6,11,22,0.60)_38%,rgba(8,13,24,0.25)_65%,rgba(8,13,24,0.05)_100%)]" />
+      <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(5,10,21,0.15)_0%,rgba(7,10,20,0)_40%,rgba(4,8,18,0.12)_65%,rgba(3,6,14,0.55)_100%)]" />
+      <div className="absolute inset-x-0 bottom-0 h-24 bg-[linear-gradient(180deg,transparent,rgba(3,6,14,0.75))]" />
 
       <div className="relative min-h-[422px] px-6 py-10 md:px-10 md:py-14 lg:px-12">
         <div className="relative z-10 max-w-[620px] space-y-6 pt-8 md:pt-12 animate-in fade-in duration-300">
@@ -107,6 +109,18 @@ export default function FeaturedHero() {
           <p className="max-w-[540px] text-base leading-7 text-slate-200/88 md:text-[16px]">
             {description}
           </p>
+
+          {featured && (featured.author_name || featured.read_time) && (
+            <div className="flex items-center gap-3 text-xs text-slate-300/80">
+              {featured.author_name && (
+                <span className="font-medium text-slate-200">
+                  By {featured.author_name}
+                </span>
+              )}
+              {featured.author_name && featured.read_time && <span>•</span>}
+              {featured.read_time && <span>{featured.read_time}</span>}
+            </div>
+          )}
 
           <div className="flex flex-wrap gap-4 pt-1">
             <Button

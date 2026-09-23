@@ -12,6 +12,9 @@ import {
   getPublishedStories as getPublishedStoriesFromDb,
   getStoryById as getStoryByIdFromDb,
   getStoryComments as getStoryCommentsFromDb,
+  getTopStoriesFromDb,
+  getAppSetting,
+  setAppSetting,
   hardDeleteDraftInDb,
   recordStoryRead as recordStoryReadInDb,
   reportStory as reportStoryInDb,
@@ -23,6 +26,10 @@ import {
   updateDraftInDb,
   updateStory as updateStoryInDb
 } from "../models/storyModel.js";
+import {
+  countStoriesInSeries,
+  getSeriesByIdFromDb
+} from "../models/seriesModel.js";
 import { getPaginationParams, buildPaginationMetadata } from "../utils/pagination.js";
 
 // Helper function to calculate read time from story description / text content
@@ -39,9 +46,24 @@ export const calculateReadTime = (content) => {
 export const createStory = async (req, res) => {
   try {
     const authorId = req.user.userId;
-    const { title, description, genre, status } = req.body;
+    const { title, description, genre, status, seriesId } = req.body;
 
     const storyStatus = status === "published" ? "published" : "draft";
+
+    let targetSeriesId = seriesId ? parseInt(seriesId, 10) : null;
+    if (targetSeriesId) {
+      const existingSeries = await getSeriesByIdFromDb(targetSeriesId);
+      if (!existingSeries) {
+        return res.status(404).json({ message: "Series not found" });
+      }
+      if (existingSeries.author_id !== authorId) {
+        return res.status(403).json({ message: "You can only attach stories to your own series" });
+      }
+      const count = await countStoriesInSeries(targetSeriesId);
+      if (count >= 10) {
+        return res.status(400).json({ message: "A series can hold a maximum of 10 stories" });
+      }
+    }
 
     let coverPic = req.body.coverPic || null;
     if (req.file && req.file.buffer) {
@@ -69,7 +91,8 @@ export const createStory = async (req, res) => {
         coverPic,
         genre: genre ? String(genre).trim() : "General",
         readTime: calculatedTime,
-        status: "published"
+        status: "published",
+        seriesId: targetSeriesId
       });
 
       return res.status(201).json({
@@ -85,7 +108,8 @@ export const createStory = async (req, res) => {
       description: description ? String(description).trim() : "",
       coverPic,
       genre: genre ? String(genre).trim() : "General",
-      readTime: calculatedTime
+      readTime: calculatedTime,
+      seriesId: targetSeriesId
     });
 
     return res.status(201).json({
@@ -167,6 +191,10 @@ export const updateDraft = async (req, res) => {
     const currentGenre = genre !== undefined ? String(genre).trim() : existingDraft.genre;
     const calculatedTime = calculateReadTime(currentDescription);
 
+    const currentSeriesId = req.body.seriesId !== undefined 
+      ? (req.body.seriesId ? parseInt(req.body.seriesId, 10) : null)
+      : existingDraft.series_id;
+
     // If publishing, create story in stories table and remove draft
     if (publish === true || publish === "true" || req.body.status === "published") {
       if (!currentTitle || !currentDescription) {
@@ -180,7 +208,8 @@ export const updateDraft = async (req, res) => {
         coverPic,
         genre: currentGenre,
         readTime: calculatedTime,
-        status: "published"
+        status: "published",
+        seriesId: currentSeriesId
       });
 
       // Remove from drafts table once published
@@ -199,7 +228,8 @@ export const updateDraft = async (req, res) => {
       description: currentDescription,
       coverPic,
       genre: currentGenre,
-      readTime: calculatedTime
+      readTime: calculatedTime,
+      seriesId: currentSeriesId
     });
 
     return res.status(200).json({
@@ -541,4 +571,104 @@ export const getStoryReportsController = async (req, res) => {
       .json({ message: "Failed to fetch story reports", error: error.message });
   }
 };
+
+/**
+ * Get top stories read by most users in the configured duration (default: 4 stories in last 10 days).
+ * Duration (days) and count (limit) can be overridden via query params ?days=X&limit=Y
+ * or configured globally by admin.
+ * 
+ * GET /api/stories/top
+ */
+export const getTopStories = async (req, res) => {
+  try {
+    const { days, limit } = req.query;
+
+    const result = await getTopStoriesFromDb({
+      days: days !== undefined ? parseInt(days, 10) : null,
+      limit: limit !== undefined ? parseInt(limit, 10) : null
+    });
+
+    return res.status(200).json({
+      message: "Top stories retrieved successfully",
+      days: result.days,
+      limit: result.limit,
+      count: result.stories.length,
+      stories: result.stories
+    });
+  } catch (error) {
+    console.error("Failed to fetch top stories:", error);
+    return res.status(500).json({
+      message: "Failed to fetch top stories",
+      error: error.message
+    });
+  }
+};
+
+/**
+ * Admin API: Update top stories duration (days) and default story count (limit).
+ * 
+ * PATCH /api/stories/top/config
+ * Body: { days: 10, limit: 4 }
+ */
+export const updateTopStoriesDuration = async (req, res) => {
+  try {
+    const { days, limit } = req.body;
+
+    if (days !== undefined) {
+      const parsedDays = parseInt(days, 10);
+      if (isNaN(parsedDays) || parsedDays <= 0) {
+        return res.status(400).json({ message: "Days must be a positive number greater than 0" });
+      }
+      await setAppSetting("top_stories_days", parsedDays);
+    }
+
+    if (limit !== undefined) {
+      const parsedLimit = parseInt(limit, 10);
+      if (isNaN(parsedLimit) || parsedLimit <= 0) {
+        return res.status(400).json({ message: "Limit must be a positive number greater than 0" });
+      }
+      await setAppSetting("top_stories_limit", parsedLimit);
+    }
+
+    const currentDays = await getAppSetting("top_stories_days", "10");
+    const currentLimit = await getAppSetting("top_stories_limit", "4");
+
+    return res.status(200).json({
+      message: "Top stories settings updated successfully",
+      config: {
+        days: parseInt(currentDays, 10),
+        limit: parseInt(currentLimit, 10)
+      }
+    });
+  } catch (error) {
+    console.error("Failed to update top stories config:", error);
+    return res.status(500).json({
+      message: "Failed to update top stories config",
+      error: error.message
+    });
+  }
+};
+
+/**
+ * Admin or Client API: Get current top stories settings (duration and limit).
+ * 
+ * GET /api/stories/top/config
+ */
+export const getTopStoriesSettings = async (req, res) => {
+  try {
+    const days = await getAppSetting("top_stories_days", "10");
+    const limit = await getAppSetting("top_stories_limit", "4");
+
+    return res.status(200).json({
+      days: parseInt(days, 10),
+      limit: parseInt(limit, 10)
+    });
+  } catch (error) {
+    return res.status(500).json({
+      message: "Failed to fetch top stories config",
+      error: error.message
+    });
+  }
+};
+
 

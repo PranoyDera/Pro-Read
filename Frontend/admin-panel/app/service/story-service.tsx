@@ -61,6 +61,25 @@ export const getPublishedStories = async (
   };
 };
 
+export interface GetSingleStoryResponse {
+  story: AdminStory;
+  message?: string;
+}
+
+export interface FeatureStoryResponse {
+  message: string;
+  story: AdminStory;
+}
+
+export interface BlockStoryResponse {
+  message: string;
+  story: AdminStory;
+}
+
+export interface DeleteStoryResponse {
+  message: string;
+}
+
 export const getSingleStory = async (
   id: string | number
 ): Promise<AdminStory> => {
@@ -126,6 +145,57 @@ export const getStoryReports = async (
   return response.data.reports || [];
 };
 
+export interface TopStoriesResponse {
+  message?: string;
+  days: number;
+  limit: number;
+  count: number;
+  stories: AdminStory[];
+}
+
+export interface TopStoriesConfig {
+  days: number;
+  limit: number;
+}
+
+/**
+ * Fetch top stories read by most users in the configured duration
+ */
+export const getTopStories = async (params?: {
+  days?: number;
+  limit?: number;
+}): Promise<TopStoriesResponse> => {
+  const response = await axiosInstance.get<TopStoriesResponse>(
+    API_ENDPOINTS.stories.top,
+    { params }
+  );
+  return response.data;
+};
+
+/**
+ * Get current duration and limit config for top stories
+ */
+export const getTopStoriesConfig = async (): Promise<TopStoriesConfig> => {
+  const response = await axiosInstance.get<TopStoriesConfig>(
+    API_ENDPOINTS.stories.topConfig
+  );
+  return response.data;
+};
+
+/**
+ * Update duration and limit for top stories calculation (Admin only)
+ */
+export const updateTopStoriesConfig = async (payload: {
+  days?: number;
+  limit?: number;
+}): Promise<{ message: string; config: TopStoriesConfig }> => {
+  const response = await axiosInstance.patch<{
+    message: string;
+    config: TopStoriesConfig;
+  }>(API_ENDPOINTS.stories.topConfig, payload);
+  return response.data;
+};
+
 export const storyService = {
   getPublishedStories,
   getSingleStory,
@@ -133,4 +203,7 @@ export const storyService = {
   featureStory,
   blockStory,
   deleteStory,
+  getTopStories,
+  getTopStoriesConfig,
+  updateTopStoriesConfig,
 };

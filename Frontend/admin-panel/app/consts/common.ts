@@ -16,6 +16,8 @@ export const API_ENDPOINTS = {
     block: (id: string | number) => `/api/stories/${id}/block`,
     feature: (id: string | number) => `/api/stories/${id}/feature`,
     reports: (id: string | number) => `/api/stories/${id}/reports`,
+    top: "/api/stories/top",
+    topConfig: "/api/stories/top/config",
   },
   users: {
     profile: "/api/user/profile",
@@ -24,5 +26,18 @@ export const API_ENDPOINTS = {
   achievements: {
     base: "/api/achievements",
     single: (id: string | number) => `/api/achievements/${id}`,
+  },
+  series: {
+    base: "/api/series",
+    single: (id: string | number) => `/api/series/${id}`,
+  },
+  curatedCollection: {
+    base: "/api/curated-collection",
+  },
+  staffPicks: {
+    base: "/api/staff-picks",
+    config: "/api/staff-picks/config",
+    story: "/api/staff-picks/story",
+    single: (id: string | number) => `/api/staff-picks/${id}`,
   },
 } as const;

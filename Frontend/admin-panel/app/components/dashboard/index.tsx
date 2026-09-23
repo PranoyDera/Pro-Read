@@ -185,105 +185,193 @@ export default function DashboardComponent() {
         })}
       </div>
 
-      {/* Secondary section: Recent Stories & Quick Access Cards in Black */}
+      {/* Secondary section: Recent Stories & Quick Access Cards */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-8">
-        {/* Recent Platform Stories Card (Dark / Black Card) */}
-        <div className="lg:col-span-2 rounded-xl border border-neutral-850 bg-neutral-950 text-white p-6 shadow-md">
-          <div className="flex items-center justify-between pb-4 border-b border-neutral-850">
-            <div>
-              <h2 className="text-base font-semibold text-white">Recent Stories</h2>
-              <p className="text-xs text-neutral-400 mt-0.5">
-                Latest publications and submissions across the platform
-              </p>
+        {/* Recent Platform Stories Card */}
+        <div className="lg:col-span-2 rounded-[5px] border border-neutral-200/80 bg-white/80 backdrop-blur-xl transition-colors duration-200 flex flex-col justify-between overflow-hidden">
+          {/* Header */}
+          <div className="px-6 pt-6 pb-4 flex items-center justify-between border-b border-neutral-100 bg-neutral-50/50">
+            <div className="flex items-center gap-3">
+              <div className="p-2 rounded-[6px] bg-neutral-900 text-white">
+                <BookOpen className="w-4 h-4" />
+              </div>
+              <div>
+                <div className="flex items-center gap-2">
+                  <h2 className="text-base font-semibold text-neutral-900 tracking-tight">Recent Stories</h2>
+                  <span className="text-[10px] font-medium px-2 py-0.5 rounded-[4px] bg-neutral-200/70 text-neutral-700">
+                    Live Feed
+                  </span>
+                </div>
+                <p className="text-xs text-neutral-500 mt-0.5">
+                  Latest publications and submissions across the platform
+                </p>
+              </div>
             </div>
             <Link
               href="/story-management"
-              className="text-xs text-neutral-400 hover:text-white flex items-center gap-1 transition font-medium"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-neutral-600 hover:text-neutral-950 px-3 py-1.5 rounded-[6px] hover:bg-neutral-100 transition-colors group"
             >
-              View all <ChevronRight className="w-3.5 h-3.5" />
+              <span>View all</span>
+              <ChevronRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
             </Link>
           </div>
 
-          <div className="divide-y divide-neutral-850/90 mt-2">
-            {recentStories.map((story) => (
-              <div
-                key={story.id}
-                className="py-3.5 flex items-center justify-between gap-4 group"
-              >
-                <div className="min-w-0 flex-1">
-                  <div className="font-medium text-sm text-neutral-200 group-hover:text-white truncate">
-                    {story.title}
-                  </div>
-                  <div className="flex items-center gap-2 text-xs text-neutral-500 mt-1">
-                    <span>by {story.author}</span>
-                    <span>•</span>
-                    <span className="text-neutral-400">{story.genre}</span>
-                  </div>
-                </div>
+          {/* Stories List */}
+          <div className="divide-y divide-neutral-100/90 px-3 py-1">
+            {recentStories.map((story) => {
+              const isPublished = story.status === "Published";
+              return (
+                <div
+                  key={story.id}
+                  className="p-3.5 rounded-[6px] flex items-center justify-between gap-4 hover:bg-neutral-50/90 transition-all duration-150 group"
+                >
+                  <div className="min-w-0 flex-1 flex items-center gap-3.5">
+                    {/* Story icon or avatar indicator */}
+                    <div className="w-9 h-9 rounded-[6px] bg-neutral-100 border border-neutral-200/70 flex items-center justify-center text-neutral-600 shrink-0 group-hover:bg-neutral-900 group-hover:text-white transition-colors">
+                      <BookOpen className="w-4 h-4" />
+                    </div>
 
-                <div className="flex items-center gap-3">
-                  <span className="text-xs font-mono text-neutral-400 hidden sm:inline">
-                    {story.reads} reads
-                  </span>
-                  <span
-                    className={`text-[11px] px-2 py-0.5 rounded-full border ${
-                      story.status === "Published"
-                        ? "border-neutral-700 bg-neutral-900 text-neutral-200"
-                        : "border-neutral-800 bg-neutral-950 text-neutral-500"
-                    }`}
-                  >
-                    {story.status}
-                  </span>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-2">
+                        <span className="font-semibold text-sm text-neutral-900 group-hover:text-neutral-950 truncate">
+                          {story.title}
+                        </span>
+                        <span className="text-[11px] px-2 py-0.5 rounded-[4px] font-medium bg-neutral-100 text-neutral-600 border border-neutral-200/60 shrink-0">
+                          {story.genre}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-2 text-xs text-neutral-500 mt-1">
+                        <span className="font-medium text-neutral-600">by {story.author}</span>
+                        <span>•</span>
+                        <span className="flex items-center gap-1 text-neutral-400">
+                          <Clock className="w-3 h-3" />
+                          {story.date}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-4 shrink-0">
+                    <div className="text-right hidden sm:block">
+                      <div className="text-xs font-semibold text-neutral-800 font-mono flex items-center justify-end gap-1">
+                        <Eye className="w-3 h-3 text-neutral-400" />
+                        {story.reads}
+                      </div>
+                      <div className="text-[10px] text-neutral-400">total reads</div>
+                    </div>
+
+                    <span
+                      className={`inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-1 rounded-[4px] border ${
+                        isPublished
+                          ? "bg-emerald-50 text-emerald-700 border-emerald-200/80"
+                          : "bg-amber-50 text-amber-700 border-amber-200/80"
+                      }`}
+                    >
+                      <span
+                        className={`w-1.5 h-1.5 rounded-full ${
+                          isPublished ? "bg-emerald-500" : "bg-amber-500"
+                        }`}
+                      />
+                      {story.status}
+                    </span>
+
+                    <Link
+                      href="/story-management"
+                      className="opacity-0 group-hover:opacity-100 transition-opacity p-1.5 rounded-[4px] hover:bg-neutral-200/60 text-neutral-500 hover:text-neutral-900"
+                    >
+                      <ArrowUpRight className="w-4 h-4" />
+                    </Link>
+                  </div>
                 </div>
-              </div>
-            ))}
+              );  
+            })}
+          </div>
+
+          {/* Footer stats glance */}
+          <div className="px-6 py-3 bg-neutral-50/50 border-t border-neutral-100 flex items-center justify-between text-xs text-neutral-500">
+            <span>Showing recent submissions</span>
+            <span className="font-medium text-neutral-700">Updated in real-time</span>
           </div>
         </div>
 
         {/* Platform Quick Links & Highlights */}
         <div className="flex flex-col gap-6">
-          <div className="rounded-xl border border-neutral-850 bg-neutral-950 text-white p-6 shadow-md flex flex-col justify-between">
-            <div>
-              <div className="flex items-center gap-2 text-xs uppercase tracking-wider text-neutral-400 font-medium">
-                <TrendingUp className="w-4 h-4 text-emerald-400" />
-                Moderation Queue
+          {/* Moderation / Action Card (White / Light Theme) */}
+          <div className="relative overflow-hidden rounded-[5px] border border-neutral-200/80 bg-white/90 backdrop-blur-xl p-6 transition-colors duration-200 flex flex-col justify-between group">
+            {/* Subtle light background accent glow */}
+            <div className="absolute -top-12 -right-12 w-32 h-32 bg-emerald-500/5 rounded-full blur-2xl pointer-events-none group-hover:bg-emerald-500/10 transition-all duration-500" />
+            <div className="absolute -bottom-8 -left-8 w-28 h-28 bg-blue-500/5 rounded-full blur-2xl pointer-events-none" />
+
+            <div className="relative z-10">
+              <div className="flex items-center justify-between">
+                <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-[6px] bg-emerald-50 border border-emerald-200/70 text-[11px] uppercase tracking-wider text-emerald-700 font-semibold">
+                  <TrendingUp className="w-3.5 h-3.5 text-emerald-600" />
+                  Moderation Hub
+                </div>
+                <span className="text-[11px] font-mono font-medium text-neutral-400 bg-neutral-100/80 px-2 py-0.5 rounded-[4px] border border-neutral-200/60">
+                  v2.4
+                </span>
               </div>
-              <h3 className="text-lg font-semibold text-white mt-2">
+
+              <h3 className="text-lg font-semibold text-neutral-900 mt-4 tracking-tight">
                 Story Management
               </h3>
-              <p className="text-xs text-neutral-400 mt-1 leading-relaxed">
-                Filter by genres, manage draft statuses, or block inappropriate content.
+              <p className="text-xs text-neutral-500 mt-1.5 leading-relaxed">
+                Filter content by genres, inspect community feedback, approve drafts, or flag inappropriate narratives.
               </p>
+
+              <div className="grid grid-cols-2 gap-2.5 mt-4 pt-4 border-t border-neutral-100">
+                <div className="bg-neutral-50/90 rounded-[6px] p-3 border border-neutral-200/60">
+                  <div className="text-[11px] font-medium text-neutral-500">Queue Review</div>
+                  <div className="text-sm font-bold text-neutral-900 font-mono mt-0.5">7 Pending</div>
+                </div>
+                <div className="bg-neutral-50/90 rounded-[6px] p-3 border border-neutral-200/60">
+                  <div className="text-[11px] font-medium text-neutral-500">Avg. Approval</div>
+                  <div className="text-sm font-bold text-emerald-600 font-mono mt-0.5">18 mins</div>
+                </div>
+              </div>
             </div>
 
-            <div className="mt-6 pt-4 border-t border-neutral-850">
-              <Link href="/story-management">
+            <div className="mt-5 relative z-10">
+              <Link href="/story-management" className="block">
                 <Button
-                  variant="outline"
+                  variant="default"
                   size="sm"
-                  className="w-full justify-between border-neutral-800 bg-neutral-900 text-neutral-200 hover:bg-neutral-800 hover:text-white cursor-pointer"
+                  className="w-full justify-between bg-neutral-900 hover:bg-neutral-800 text-white transition-all cursor-pointer rounded-[6px] group/btn"
                 >
-                  <span>Open Story Management</span>
-                  <ArrowUpRight className="w-4 h-4" />
+                  <span className="font-medium text-xs">Open Story Management</span>
+                  <ArrowUpRight className="w-4 h-4 transition-transform group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5" />
                 </Button>
               </Link>
             </div>
           </div>
 
-          <div className="rounded-xl border border-neutral-850 bg-neutral-950 text-white p-6 shadow-md">
-            <div className="flex items-center gap-2 text-xs uppercase tracking-wider text-neutral-400 font-medium">
-              <Clock className="w-4 h-4 text-sky-400" />
-              System Status
+          {/* System Status Card */}
+          <div className="rounded-[5px] border border-neutral-200/80 bg-white/80 backdrop-blur-xl p-5 transition-colors duration-200">
+            <div className="flex items-center justify-between">
+              <div className="inline-flex items-center gap-2 text-xs uppercase tracking-wider text-neutral-500 font-medium">
+                <div className="p-1 rounded-[6px] bg-sky-50 border border-sky-200 text-sky-600">
+                  <Clock className="w-3.5 h-3.5" />
+                </div>
+                System Health
+              </div>
+              <span className="text-[11px] font-mono text-neutral-400">99.98% uptime</span>
             </div>
-            <div className="flex items-center gap-2 mt-3">
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-              <span className="text-sm font-medium text-neutral-200">
-                All systems operational
+
+            <div className="flex items-center gap-2.5 mt-4 p-3 rounded-[6px] bg-neutral-50/80 border border-neutral-100">
+              <span className="relative flex h-2.5 w-2.5">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
               </span>
+              <div className="flex-1 min-w-0">
+                <div className="text-xs font-semibold text-neutral-900">
+                  All systems operational
+                </div>
+                <div className="text-[11px] text-neutral-500 truncate">
+                  Next.js App & Database synced smoothly
+                </div>
+              </div>
             </div>
-            <p className="text-xs text-neutral-500 mt-1">
-              Next.js app running with active services.
-            </p>
           </div>
         </div>
       </div>

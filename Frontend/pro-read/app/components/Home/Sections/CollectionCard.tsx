@@ -1,3 +1,4 @@
+import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight } from "lucide-react";
 
@@ -11,6 +12,7 @@ type CollectionCardProps = {
   itemCount?: number;
   className?: string;
   titleClassName?: string;
+  href?: string;
 };
 
 export default function CollectionCard({
@@ -20,8 +22,9 @@ export default function CollectionCard({
   itemCount = 12,
   className,
   titleClassName,
+  href,
 }: CollectionCardProps) {
-  return (
+  const content = (
     <div
       className={cn(
         "group relative isolate h-[320px] w-full overflow-hidden rounded-[8px] border border-white/10 bg-[#0b1329] shadow-xl transition-all duration-500 hover:-translate-y-1.5 hover:border-indigo-500/40 hover:shadow-[0_20px_50px_rgba(79,70,229,0.25)]",
@@ -79,4 +82,14 @@ export default function CollectionCard({
       <div className="pointer-events-none absolute inset-0 rounded-2xl border border-indigo-400/0 transition-colors duration-500 group-hover:border-indigo-400/20" />
     </div>
   );
+
+  if (href) {
+    return (
+      <Link href={href} className="block w-full focus:outline-none">
+        {content}
+      </Link>
+    );
+  }
+
+  return content;
 }

@@ -12,6 +12,8 @@ import {
   Sparkles,
   LogOut,
   Trophy,
+  Layers,
+  Database,
 } from "lucide-react";
 import {
   Sidebar,
@@ -39,6 +41,16 @@ const navItems = [
     icon: BookOpen,
   },
   {
+    title: "Series Management",
+    url: "/series-management",
+    icon: Layers,
+  },
+  {
+    title: "Curated Collections",
+    url: "/curated-collection",
+    icon: Sparkles,
+  },
+  {
     title: "User Management",
     url: "/user-management",
     icon: Users,
@@ -47,6 +59,11 @@ const navItems = [
     title: "Achievements",
     url: "/achivement-management",
     icon: Trophy,
+  },
+  {
+    title: "Master Data",
+    url: "/master-data-management",
+    icon: Database,
   },
 ];
 

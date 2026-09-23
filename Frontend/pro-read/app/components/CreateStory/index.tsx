@@ -27,7 +27,9 @@ import {
   Feather,
   UserPlus,
   Calendar,
-  AlertCircle
+  AlertCircle,
+  BookCopy,
+  Layers
 } from 'lucide-react';
 import { IconBooks, IconNotebook, IconSparkles } from '@tabler/icons-react';
 import { StoryCard } from '@/app/Components/Authors/StoryCard';
@@ -35,6 +37,11 @@ import type { Story } from '@/app/Components/Authors';
 import { getMyDrafts, getMyPublishedStories, getSingleStory, deleteStory, StoryItem } from '@/app/Service/StoryService';
 import { me, AuthUser } from '@/app/Service/AuthService';
 import { becomeAuthor } from '@/app/Service/UserService';
+import CreateChoiceModal from './CreateChoiceModal';
+import CreateSeriesModal from './CreateSeriesModal';
+import { SeriesCard } from './SeriesCard';
+import { getMySeries, SeriesItem } from '@/app/Service/SeriesService';
+import { Loader } from '@/app/Components/ui/Loader';
 
 interface PublishedStory {
   id: string;
@@ -146,6 +153,8 @@ export default function CreateStoryPage() {
   // Live user & role state
   const [currentUser, setCurrentUser] = useState<AuthUser | null>(null);
   const [showBecomeAuthorModal, setShowBecomeAuthorModal] = useState<boolean>(false);
+  const [showChoiceModal, setShowChoiceModal] = useState<boolean>(false);
+  const [showCreateSeriesModal, setShowCreateSeriesModal] = useState<boolean>(false);
   const [authorForm, setAuthorForm] = useState({
     birthDate: '',
     bio: '',
@@ -157,6 +166,8 @@ export default function CreateStoryPage() {
   // Live state from API
   const [drafts, setDrafts] = useState<DraftItem[]>([]);
   const [publishedStories, setPublishedStories] = useState<Story[]>([]);
+  const [authorSeries, setAuthorSeries] = useState<SeriesItem[]>([]);
+  const [publishedTab, setPublishedTab] = useState<'standalone' | 'series'>('standalone');
   const [isLoadingData, setIsLoadingData] = useState<boolean>(true);
 
   // Handle URL query parameters (e.g., when redirected from Authors page or reading mode)
@@ -252,11 +263,15 @@ export default function CreateStoryPage() {
         console.warn("Could not load author drafts:", err);
       }
 
-      // Fetch published stories
+      // Fetch published stories (only standalone stories without a series_id)
       try {
         const pubRes = await getMyPublishedStories();
         if (pubRes && pubRes.stories) {
-          const mappedPublished: Story[] = pubRes.stories.map((s: StoryItem) => {
+          const standaloneItems = pubRes.stories.filter(
+            (s: StoryItem) => s.series_id === null || s.series_id === undefined
+          );
+
+          const mappedPublished: Story[] = standaloneItems.map((s: StoryItem) => {
             const plainDesc = (s.description || '').replace(/<[^>]*>/g, ' ').trim();
             const paragraphs = plainDesc.split('\n\n').filter(Boolean);
             return {
@@ -281,6 +296,16 @@ export default function CreateStoryPage() {
         }
       } catch (err) {
         console.warn("Could not load published stories:", err);
+      }
+
+      // Fetch author's series
+      try {
+        const seriesRes = await getMySeries();
+        if (seriesRes && seriesRes.series) {
+          setAuthorSeries(seriesRes.series);
+        }
+      } catch (err) {
+        console.warn("Could not load author series:", err);
       }
 
     } finally {
@@ -348,7 +373,22 @@ export default function CreateStoryPage() {
   const [uploadedFile, setUploadedFile] = useState<{ name: string; size: string; content: string } | null>(null);
 
   const handleStartNew = () => {
+    // If user is reader, prompt become author
+    if (currentUser && currentUser.role === 'reader') {
+      setShowBecomeAuthorModal(true);
+      return;
+    }
+    setShowChoiceModal(true);
+  };
+
+  const handleSelectStandalone = () => {
+    setShowChoiceModal(false);
     router.push('/createNew');
+  };
+
+  const handleSelectSeries = () => {
+    setShowChoiceModal(false);
+    setShowCreateSeriesModal(true);
   };
 
   const handleOpenDraft = (draft: DraftItem) => {
@@ -421,6 +461,16 @@ export default function CreateStoryPage() {
           }}
         />
       </div>
+    );
+  }
+
+  if (isLoadingData) {
+    return (
+      <Loader
+        title="Loading Creator Studio"
+        subtitle="Fetching your stories, drafts, and series collections..."
+        fullScreen={true}
+      />
     );
   }
 
@@ -525,6 +575,14 @@ export default function CreateStoryPage() {
             <p className="text-xs text-slate-400">Craft, curate, and publish your next masterpiece</p>
           </div>
         </div>
+
+        {/* Global Loading / Sync Indicator */}
+        {isLoadingData && (
+          <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-900/80 border border-cyan-500/20 text-cyan-400 text-xs shadow-sm">
+            <Loader2 className="w-3.5 h-3.5 animate-spin text-cyan-400" />
+            <span className="hidden sm:inline font-medium text-[11px] text-slate-300">Syncing studio data...</span>
+          </div>
+        )}
       </header>
 
       {/* Main Content Area */}
@@ -549,7 +607,7 @@ export default function CreateStoryPage() {
           ))}
         </div>
 
-        {/* Published Stories Section */}
+        {/* Published Stories & Series Section with Tabs */}
         <div className="mt-6 border-t border-slate-800/80 pt-12">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
             <div className="flex items-center gap-3">
@@ -558,68 +616,192 @@ export default function CreateStoryPage() {
               </div>
               <div>
                 <h3 className="text-xl font-bold text-white flex items-center gap-2">
-                  Published Stories
-                  <span className="text-xs px-2.5 py-0.5 rounded-full font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                    {publishedStories.length} Published
-                  </span>
+                  <span>Your Published Works</span>
+                  {isLoadingData && (
+                    <span className="flex items-center gap-1.5 text-xs font-normal text-cyan-400/90 bg-cyan-500/10 px-2 py-0.5 rounded-full border border-cyan-500/20">
+                      <Loader2 className="w-3 h-3 animate-spin" />
+                      <span>Loading...</span>
+                    </span>
+                  )}
                 </h3>
-                <p className="text-xs text-slate-400">Explore and manage your previously published works</p>
+                <p className="text-xs text-slate-400">Explore and manage your standalone stories and serial collections</p>
               </div>
             </div>
-            <button className="text-xs font-semibold text-slate-400 hover:text-emerald-400 transition-colors flex items-center gap-1.5 self-start sm:self-auto">
-              <span>View All Analytics</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </button>
-          </div>
 
-          {publishedStories.length === 0 ? (
-            <div className="relative py-14 px-6 rounded-2xl bg-gradient-to-b from-emerald-950/20 via-slate-950/40 to-slate-900/60 border border-emerald-500/15 overflow-hidden text-center flex flex-col items-center justify-center">
-              {/* Ambient Glow */}
-              <div className="absolute -top-16 left-1/2 -translate-x-1/2 w-64 h-64 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
-              
-              {/* Dual-layered Icon */}
-              <div className="relative mb-5">
-                <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-emerald-900/50 to-slate-800 border border-emerald-500/30 flex items-center justify-center shadow-lg shadow-emerald-950/50 text-emerald-400">
-                  <IconBooks className="w-8 h-8 opacity-85" />
-                </div>
-                <div className="absolute -bottom-1 -right-1 p-1 rounded-full bg-slate-900 border border-emerald-500/30 text-emerald-400">
-                  <Sparkles className="w-3.5 h-3.5" />
-                </div>
-              </div>
-
-              {/* Text Information */}
-              <h4 className="text-lg font-bold text-white mb-1.5 tracking-tight">
-                No Published Stories Yet
-              </h4>
-              <p className="text-xs sm:text-sm text-slate-400 max-w-md mb-6 leading-relaxed">
-                You haven&apos;t published any stories yet. Write your thoughts, craft compelling narratives, and share your voice with the world.
-              </p>
-
-              {/* Action Button */}
-              <button 
-                onClick={handleStartNew}
-                className="inline-flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-emerald-500 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-slate-950 font-bold text-xs rounded-xl shadow-lg shadow-emerald-500/20 hover:shadow-emerald-500/30 hover:scale-[1.02] active:scale-[0.98] transition-all cursor-pointer"
+            {/* Two Tabs: Standalone Stories & Series */}
+            <div className="flex items-center bg-slate-900/90 border border-slate-800 rounded-xl p-1 gap-1 self-start sm:self-auto shadow-inner">
+              <button
+                type="button"
+                onClick={() => setPublishedTab('standalone')}
+                className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                  publishedTab === 'standalone'
+                    ? 'bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 shadow-md shadow-emerald-500/20'
+                    : 'text-slate-400 hover:text-white hover:bg-slate-800/50'
+                }`}
               >
-                <PenTool className="w-3.5 h-3.5" />
-                <span>Write &amp; Publish Your First Story</span>
-                <ArrowRight className="w-3.5 h-3.5" />
+                <Feather className="w-3.5 h-3.5" />
+                <span>Standalone Stories</span>
+                <span
+                  className={`text-[10px] px-1.5 py-0.2 rounded-full font-bold ${
+                    publishedTab === 'standalone'
+                      ? 'bg-slate-950/20 text-slate-950'
+                      : 'bg-slate-800 text-slate-300'
+                  }`}
+                >
+                  {isLoadingData ? '...' : publishedStories.length}
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setPublishedTab('series')}
+                className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                  publishedTab === 'series'
+                    ? 'bg-gradient-to-r from-cyan-500 to-blue-500 text-slate-950 shadow-md shadow-cyan-500/20'
+                    : 'text-slate-400 hover:text-white hover:bg-slate-800/50'
+                }`}
+              >
+                <BookCopy className="w-3.5 h-3.5" />
+                <span>Series</span>
+                <span
+                  className={`text-[10px] px-1.5 py-0.2 rounded-full font-bold ${
+                    publishedTab === 'series'
+                      ? 'bg-slate-950/20 text-slate-950'
+                      : 'bg-slate-800 text-slate-300'
+                  }`}
+                >
+                  {isLoadingData ? '...' : authorSeries.length}
+                </span>
               </button>
             </div>
-          ) : (
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              {publishedStories.map((story) => (
-                <StoryCard
-                  key={story.id}
-                  story={story}
-                  onSelectPreview={() => {
-                    router.push(`/readStory/${story.id}`);
-                  }}
-                />
+          </div>
+
+          {/* LOADING SKELETON STATE */}
+          {isLoadingData ? (
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 animate-pulse">
+              {[1, 2].map((i) => (
+                <div
+                  key={i}
+                  className="h-[240px] sm:h-[220px] w-full rounded-[8px] border border-white/5 bg-[#0b1223]/60 p-5 flex flex-col sm:flex-row gap-5"
+                >
+                  <div className="sm:w-48 h-44 sm:h-full rounded-md bg-slate-800/60 shrink-0 flex items-center justify-center">
+                    <Loader2 className="w-6 h-6 text-slate-600 animate-spin" />
+                  </div>
+                  <div className="flex-1 flex flex-col justify-between py-1 space-y-3">
+                    <div className="space-y-2">
+                      <div className="w-20 h-3 bg-slate-800 rounded"></div>
+                      <div className="w-3/4 h-5 bg-slate-800 rounded"></div>
+                      <div className="w-full h-3 bg-slate-800/60 rounded"></div>
+                      <div className="w-2/3 h-3 bg-slate-800/60 rounded"></div>
+                    </div>
+                    <div className="flex items-center justify-between pt-3 border-t border-white/5">
+                      <div className="w-24 h-3 bg-slate-800 rounded"></div>
+                      <div className="w-16 h-3 bg-slate-800 rounded"></div>
+                    </div>
+                  </div>
+                </div>
               ))}
             </div>
+          ) : (
+            <>
+
+          {/* TAB 1: STANDALONE STORIES */}
+          {publishedTab === 'standalone' && (
+            <div>
+              {publishedStories.length === 0 ? (
+                <div className="relative py-14 px-6 rounded-2xl bg-gradient-to-b from-emerald-950/20 via-slate-950/40 to-slate-900/60 border border-emerald-500/15 overflow-hidden text-center flex flex-col items-center justify-center">
+                  <div className="absolute -top-16 left-1/2 -translate-x-1/2 w-64 h-64 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
+                  
+                  <div className="relative mb-5">
+                    <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-emerald-900/50 to-slate-800 border border-emerald-500/30 flex items-center justify-center shadow-lg shadow-emerald-950/50 text-emerald-400">
+                      <Feather className="w-8 h-8 opacity-85" />
+                    </div>
+                    <div className="absolute -bottom-1 -right-1 p-1 rounded-full bg-slate-900 border border-emerald-500/30 text-emerald-400">
+                      <Sparkles className="w-3.5 h-3.5" />
+                    </div>
+                  </div>
+
+                  <h4 className="text-lg font-bold text-white mb-1.5 tracking-tight">
+                    No Standalone Stories Yet
+                  </h4>
+                  <p className="text-xs sm:text-sm text-slate-400 max-w-md mb-6 leading-relaxed">
+                    You haven&apos;t published any standalone stories yet. Write your thoughts, craft compelling individual narratives, and share your voice with the world.
+                  </p>
+
+                  <button 
+                    onClick={handleSelectStandalone}
+                    className="inline-flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-emerald-500 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-slate-950 font-bold text-xs rounded-xl shadow-lg shadow-emerald-500/20 hover:shadow-emerald-500/30 hover:scale-[1.02] active:scale-[0.98] transition-all cursor-pointer"
+                  >
+                    <PenTool className="w-3.5 h-3.5" />
+                    <span>Write Standalone Story</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                  {publishedStories.map((story) => (
+                    <StoryCard
+                      key={story.id}
+                      story={story}
+                      onSelectPreview={() => {
+                        router.push(`/readStory/${story.id}`);
+                      }}
+                    />
+                  ))}
+                </div>
+              )}
+            </div>
           )}
-        </div>
-      </main>
+
+          {/* TAB 2: SERIES */}
+          {publishedTab === 'series' && (
+            <div>
+              {authorSeries.length === 0 ? (
+                <div className="relative py-14 px-6 rounded-2xl bg-gradient-to-b from-cyan-950/20 via-slate-950/40 to-slate-900/60 border border-cyan-500/15 overflow-hidden text-center flex flex-col items-center justify-center">
+                  <div className="absolute -top-16 left-1/2 -translate-x-1/2 w-64 h-64 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none" />
+                  
+                  <div className="relative mb-5">
+                    <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-cyan-900/50 to-slate-800 border border-cyan-500/30 flex items-center justify-center shadow-lg shadow-cyan-950/50 text-cyan-400">
+                      <BookCopy className="w-8 h-8 opacity-85" />
+                    </div>
+                    <div className="absolute -bottom-1 -right-1 p-1 rounded-full bg-slate-900 border border-cyan-500/30 text-cyan-400">
+                      <Layers className="w-3.5 h-3.5" />
+                    </div>
+                  </div>
+
+                  <h4 className="text-lg font-bold text-white mb-1.5 tracking-tight">
+                    No Series Created Yet
+                  </h4>
+                  <p className="text-xs sm:text-sm text-slate-400 max-w-md mb-6 leading-relaxed">
+                    Build a serial universe or multi-chapter saga. Create a series collection to organize your related stories under a shared banner.
+                  </p>
+
+                  <button 
+                    onClick={handleSelectSeries}
+                    className="inline-flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-400 hover:to-blue-400 text-slate-950 font-bold text-xs rounded-xl shadow-lg shadow-cyan-500/20 hover:shadow-cyan-500/30 hover:scale-[1.02] active:scale-[0.98] transition-all cursor-pointer"
+                  >
+                    <BookCopy className="w-3.5 h-3.5" />
+                    <span>Create Your First Series</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                  {authorSeries.map((series) => (
+                    <SeriesCard
+                      key={series.id}
+                      series={series}
+                      onSeriesUpdated={() => loadAuthorStories()}
+                    />
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+        </>
+      )}
+    </div>
+  </main>
 
       {/* Footer */}
       <footer className="relative z-10 border-t border-slate-800/60 py-6 text-center text-xs text-slate-500">
@@ -651,7 +833,12 @@ export default function CreateStoryPage() {
 
             {/* Modal Body */}
             <div className="p-6 overflow-y-auto space-y-4 flex-1">
-              {drafts.length === 0 ? (
+              {isLoadingData ? (
+                <div className="py-16 flex flex-col items-center justify-center gap-3 text-slate-400">
+                  <Loader2 className="w-8 h-8 animate-spin text-purple-400" />
+                  <p className="text-xs">Loading your saved drafts...</p>
+                </div>
+              ) : drafts.length === 0 ? (
                 <div className="relative py-12 px-6 rounded-2xl bg-gradient-to-b from-purple-950/20 via-slate-950/40 to-slate-900/60 border border-purple-500/15 overflow-hidden text-center flex flex-col items-center justify-center">
                   {/* Subtle Ambient Glow */}
                   <div className="absolute -top-16 left-1/2 -translate-x-1/2 w-48 h-48 bg-purple-600/15 rounded-full blur-3xl pointer-events-none" />
@@ -971,6 +1158,24 @@ export default function CreateStoryPage() {
           </div>
         </div>
       )}
+
+      {/* Choice Modal (Option A: Standalone Story vs Option B: Create Your Own Series) */}
+      <CreateChoiceModal
+        isOpen={showChoiceModal}
+        onClose={() => setShowChoiceModal(false)}
+        onSelectStandalone={handleSelectStandalone}
+        onSelectSeries={handleSelectSeries}
+      />
+
+      {/* Series Creation Modal with direct creation API call */}
+      <CreateSeriesModal
+        isOpen={showCreateSeriesModal}
+        onClose={() => setShowCreateSeriesModal(false)}
+        onSeriesCreated={(newSeries) => {
+          setPublishedTab('series');
+          loadAuthorStories('author');
+        }}
+      />
     </div>
   );
 }

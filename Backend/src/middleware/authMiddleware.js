@@ -2,6 +2,23 @@ import { verifyToken } from "../utils/token.js";
 import { findUserById } from "../models/userModel.js";
 import { findAdminById } from "../models/adminModel.js";
 
+export const optionalAuth = (req, res, next) => {
+  const authHeader = req.headers.authorization;
+  if (!authHeader || !authHeader.startsWith("Bearer ")) {
+    req.user = null;
+    return next();
+  }
+
+  const token = authHeader.split(" ")[1];
+  try {
+    const decoded = verifyToken(token);
+    req.user = decoded;
+  } catch (error) {
+    req.user = null;
+  }
+  return next();
+};
+
 export const requireAuth = (req, res, next) => {
   const authHeader = req.headers.authorization;
 

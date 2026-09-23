@@ -1,3 +1,4 @@
+import Link from "next/link";
 import Image from "next/image";
 import { Clock3, Star } from "lucide-react";
 
@@ -14,6 +15,7 @@ type TrendingStoryCardProps = {
   accent?: string;
   coverOverlayClassName?: string;
   className?: string;
+  href?: string;
 };
 
 export default function TrendingStoryCard({
@@ -27,8 +29,9 @@ export default function TrendingStoryCard({
   accent,
   coverOverlayClassName,
   className,
+  href,
 }: TrendingStoryCardProps) {
-  return (
+  const card = (
     <article
       className={cn(
         "group space-y-3 rounded-[24px] p-2.5 transition duration-300 hover:-translate-y-1",
@@ -76,4 +79,14 @@ export default function TrendingStoryCard({
       </div>
     </article>
   );
+
+  if (href) {
+    return (
+      <Link href={href} className="block focus:outline-none">
+        {card}
+      </Link>
+    );
+  }
+
+  return card;
 }

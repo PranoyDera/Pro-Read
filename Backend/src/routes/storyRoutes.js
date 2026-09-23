@@ -14,17 +14,23 @@ import {
   getSingleStory,
   getStoryCommentsController,
   getStoryReportsController,
+  getTopStories,
+  getTopStoriesSettings,
   reportStoryController,
   toggleLikeStory,
-  updateDraft
+  updateDraft,
+  updateTopStoriesDuration
 } from "../controllers/storyController.js";
-import { requireAuth, requireAuthor } from "../middleware/authMiddleware.js";
+import { requireAdmin, requireAuth, requireAuthor } from "../middleware/authMiddleware.js";
 import { uploadStoryCover } from "../middleware/uploadMiddleware.js";
 
 const storyRouter = Router();
 
 storyRouter.get("/", getPublishedStories);
 storyRouter.get("/featured", getFeaturedStory);
+storyRouter.get("/top", getTopStories);
+storyRouter.get("/top/config", getTopStoriesSettings);
+storyRouter.patch("/top/config", requireAdmin, updateTopStoriesDuration);
 storyRouter.get("/drafts", requireAuth, requireAuthor, getMyDrafts);
 storyRouter.get("/drafts/:authorId/:id", getSingleDraft);
 storyRouter.get("/my-published", requireAuth, requireAuthor, getMyPublishedStories);
