@@ -3,7 +3,9 @@ import Head from 'next/head';
 import { useRouter } from 'next/router';
 import { Loader2 } from 'lucide-react';
 import CreateStoryComponent from '@/app/Components/CreateStory/Editor';
+import { getAuthToken } from '@/app/api/api';
 import { getSingleStory } from '@/app/Service/StoryService';
+import { recordUserActivity } from '@/app/Service/UserActivityService';
 
 export default function ReadStoryPage() {
   const router = useRouter();
@@ -36,6 +38,16 @@ export default function ReadStoryPage() {
             views: st.reads_count || 0,
             isReadOnly: true
           });
+
+          if (getAuthToken()) {
+            void recordUserActivity({
+              storyId: Number(st.id),
+              progressPercentage: 100,
+              pagesRead: 1,
+              totalPages: 1,
+              isCompleted: true,
+            }).catch(() => {});
+          }
         } else {
           setError('Story details could not be found.');
         }

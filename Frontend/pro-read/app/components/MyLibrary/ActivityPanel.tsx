@@ -15,11 +15,11 @@ export default function ActivityPanel() {
   ];
 
   return (
-    <div className="w-full max-w-md flex flex-col gap-6">
+    <div className="w-full lg:max-w-md flex flex-row lg:flex-col gap-3 sm:gap-6">
       {data.map((item, i) => (
         <div
           key={i}
-          className="rounded-md p-5 bg-[#1D2023]"
+          className="flex-1 min-w-0 rounded-md p-3.5 sm:p-5 bg-[#1D2023]"
         >
           {/* Top Section */}
           <div className="flex gap-4">

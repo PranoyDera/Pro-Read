@@ -6,8 +6,8 @@ import RisingThemes from "./RisingThemes";
 
 export default function DiscoverComponent() {
   return (
-    <div className="min-h-screen bg-[#0b0f19] text-white px-6 py-10">
-      <div className="space-y-16">
+    <div className="min-h-screen bg-[#0b0f19] text-white px-4 sm:px-6 py-6 sm:py-10">
+      <div className="space-y-10 sm:space-y-16">
         <HeroSpotlight
           title="The Architect of Shadows"
           description="An immersive journey through the forgotten corridors of Neo-Victorian London. Discover why critics call it the most influential gothic mystery of the decade."

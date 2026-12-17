@@ -3,6 +3,7 @@ export const API_BASE_URL =
 
 export const AUTH_TOKEN_KEY = "authToken";
 export const AUTH_TOKEN_EVENT = "auth-token-changed";
+export const SIDEBAR_TOGGLE_EVENT = "sidebar-toggle";
 export const PUBLIC_ROUTES = new Set(["/"]);
 export const USER_ALLOWED_ROUTES = new Set([
   "/home",
@@ -16,7 +17,11 @@ export const API_ENDPOINTS = {
   auth: {
     login: "/api/auth/login",
     signup: "/api/auth/signup",
+    google: "/api/auth/google",
+    logout: "/api/auth/logout",
     me: "/api/auth/me",
+    sessions: "/api/auth/sessions",
+    revokeSession: (id: number | string) => `/api/auth/sessions/${id}/revoke`,
     becomeAuthor: "/api/auth/become-author",
   },
   user: {
@@ -53,5 +58,8 @@ export const API_ENDPOINTS = {
   },
   staffPicks: {
     base: "/api/staff-picks",
+  },
+  activity: {
+    base: "/api/activity",
   },
 } as const;

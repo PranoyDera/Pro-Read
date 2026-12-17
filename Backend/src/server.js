@@ -10,6 +10,8 @@ import { createSeriesTables } from "./models/seriesModel.js";
 import { createAdminsTable } from "./models/adminModel.js";
 import { createCuratedCollectionsTable } from "./models/curatedCollectionModel.js";
 import { createStaffPicksTable } from "./models/staffPicksModel.js";
+import { createUserActivityTable } from "./models/userActivityModel.js";
+import { createSessionsTable } from "./models/sessionModel.js";
 import authRouter from "./routes/authRoutes.js";
 import userRouter from "./routes/userRoutes.js";
 import achievementsRouter from "./routes/achievementsRoutes.js";
@@ -18,6 +20,8 @@ import seriesRouter from "./routes/seriesRoutes.js";
 import adminRouter from "./routes/adminRoutes.js";
 import curatedCollectionRouter from "./routes/curatedCollectionRoutes.js";
 import staffPicksRouter from "./routes/staffPicksRoutes.js";
+import userActivityRouter from "./routes/userActivityRoutes.js";
+import sessionRouter from "./routes/sessionRoutes.js";
 
 dotenv.config();
 
@@ -38,6 +42,8 @@ app.use("/api/series", seriesRouter);
 app.use("/api/admin", adminRouter);
 app.use("/api/curated-collection", curatedCollectionRouter);
 app.use("/api/staff-picks", staffPicksRouter);
+app.use("/api/activity", userActivityRouter);
+app.use("/api/sessions", sessionRouter);
 
 app.use((req, res) => {
   res.status(404).json({ message: "Route not found" });
@@ -62,6 +68,9 @@ const startServer = async () => {
 
     await createStoriesTable();
     console.log("Stories table is ready");
+
+    await createUserActivityTable();
+    await createSessionsTable();
 
     await createStaffPicksTable();
 

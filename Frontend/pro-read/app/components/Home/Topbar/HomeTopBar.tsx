@@ -6,8 +6,12 @@ import { Bell, LogOut, Menu, Search } from "lucide-react";
 import { Button } from "@/app/Components/ui/Button";
 import { Input } from "@/app/Components/ui/Input";
 import ActionModal from "@/app/Components/ui/ConfirmationModal";
-import { clearAuthToken, getAuthToken } from "@/app/api/api";
-import { AUTH_TOKEN_EVENT } from "@/app/Constants/Common";
+import { getAuthToken } from "@/app/api/api";
+import { logout } from "@/app/Service/AuthService";
+import {
+  AUTH_TOKEN_EVENT,
+  SIDEBAR_TOGGLE_EVENT,
+} from "@/app/Constants/Common";
 import AuthEntry from "../../Auth/AuthEntry";
 
 export default function HomeTopBar() {
@@ -29,18 +33,23 @@ export default function HomeTopBar() {
     };
   }, []);
 
-  const handleLogout = () => {
-    clearAuthToken();
-    setIsLogoutModalOpen(false);
+  const handleLogout = async () => {
+    try {
+      await logout();
+    } finally {
+      setIsLogoutModalOpen(false);
+    }
   };
 
   return (
     <>
       <header className="sticky top-0 z-20 border-b border-white/6 bg-[#0b1020]/90 backdrop-blur-xl">
-        <div className="flex items-center justify-between gap-3 px-4 py-3 md:px-8">
+        <div className="flex items-center justify-between gap-2 px-3 py-3 sm:gap-3 sm:px-4 md:px-8">
           <Button
             variant="ghost"
             size="icon"
+            onClick={() => window.dispatchEvent(new Event(SIDEBAR_TOGGLE_EVENT))}
+            aria-label="Toggle sidebar"
             className="rounded-full border border-white/10 bg-white/5 text-slate-200 lg:hidden"
           >
             <Menu className="size-4.5" />
@@ -67,10 +76,10 @@ export default function HomeTopBar() {
               <Button
                 onClick={() => setIsLogoutModalOpen(true)}
                 variant="outline"
-                className="h-10 rounded-[5px] border-rose-500/30 bg-rose-500/10 px-4 text-sm font-semibold text-rose-300 hover:bg-rose-500/20 hover:text-rose-200 hover:border-rose-500/50"
+                className="h-10 rounded-[5px] border-rose-500/30 bg-rose-500/10 px-3 sm:px-4 text-sm font-semibold text-rose-300 hover:bg-rose-500/20 hover:text-rose-200 hover:border-rose-500/50"
               >
                 <LogOut className="size-4" />
-                Logout
+                <span className="hidden sm:inline">Logout</span>
               </Button>
             ) : (
               <AuthEntry />

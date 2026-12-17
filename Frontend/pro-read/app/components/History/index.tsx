@@ -63,14 +63,14 @@ const historyData: HistoryItem[] = [
 
 function SectionHeading() {
   return (
-    <div className="mb-14">
+    <div className="mb-8 sm:mb-14">
       <p className="text-[11px] uppercase tracking-[0.35em] text-indigo-300/70">
         The Curator
       </p>
 
       <h1
         style={{ fontFamily: '"Noto Sans", sans-serif' }}
-        className="mt-5 text-5xl font-semibold leading-tight text-white"
+        className="mt-3 sm:mt-5 text-3xl sm:text-4xl lg:text-5xl font-semibold leading-tight text-white"
       >
         Your Literary Journey
       </h1>
@@ -88,7 +88,7 @@ function SectionHeading() {
 
 function TimelineDot() {
   return (
-    <div className="absolute left-[-42px] top-8 z-10 flex h-5 w-5 items-center justify-center rounded-full border border-indigo-400/40 bg-[#0B1020] shadow-[0_0_20px_rgba(99,102,241,0.45)]">
+    <div className="absolute left-[-26px] sm:left-[-42px] top-8 z-10 flex h-5 w-5 items-center justify-center rounded-full border border-indigo-400/40 bg-[#0B1020] shadow-[0_0_20px_rgba(99,102,241,0.45)]">
       <div className="h-2 w-2 rounded-full bg-indigo-300" />
     </div>
   );
@@ -109,18 +109,18 @@ function ReadingProgress({ value }: { value: number }) {
 
 function HistoryCard({ item }: { item: HistoryItem }) {
   return (
-    <div className="relative pl-10">
+    <div className="relative pl-6 sm:pl-10">
       <TimelineDot />
 
-      <div className="group relative overflow-hidden rounded-md bg-[#0b1019] px-7 py-6 shadow-[0_0_0_1px_rgba(255,255,255,0.02),0_20px_60px_rgba(0,0,0,0.55)] transition-all duration-300 hover:border-[#31456d]">
+      <div className="group relative overflow-hidden rounded-xl border border-white/5 bg-[#0b1019] p-4 sm:px-7 sm:py-6 shadow-[0_0_0_1px_rgba(255,255,255,0.02),0_20px_60px_rgba(0,0,0,0.55)] transition-all duration-300 hover:border-[#31456d]">
         {/* SUBTLE GLOW */}
         <div className="absolute -left-16 top-1/2 h-52 w-52 -translate-y-1/2 rounded-full bg-blue-500/5 blur-3xl" />
 
-        <div className="relative flex items-center justify-between gap-8">
+        <div className="relative flex flex-col md:flex-row md:items-center justify-between gap-6 md:gap-8">
           {/* LEFT CONTENT */}
-          <div className="flex-1">
+          <div className="flex-1 min-w-0">
             {/* META */}
-            <div className="mb-5 flex items-center gap-4">
+            <div className="mb-3 sm:mb-5 flex flex-wrap items-center gap-2 sm:gap-4">
               <span
                 style={{ fontFamily: "Manrope, sans-serif" }}
                 className="text-[12px] font-medium uppercase tracking-[0.16em] text-[#C7C4D7]"
@@ -141,7 +141,7 @@ function HistoryCard({ item }: { item: HistoryItem }) {
             {/* TITLE */}
             <h2
               style={{ fontFamily: '"Noto Serif", serif' }}
-              className="text-[44px] font-semibold leading-none tracking-[-0.03em] text-[#f3f4f6]"
+              className="text-2xl sm:text-3xl lg:text-[44px] font-semibold leading-tight lg:leading-none tracking-[-0.03em] text-[#f3f4f6]"
             >
               {item.title}
             </h2>
@@ -149,7 +149,7 @@ function HistoryCard({ item }: { item: HistoryItem }) {
             {/* AUTHOR */}
             <p
               style={{ fontFamily: "Manrope, sans-serif" }}
-              className="mt-3 text-[21px] text-[#9ea6b5]"
+              className="mt-2 sm:mt-3 text-base sm:text-lg lg:text-[21px] text-[#9ea6b5]"
             >
               {item.author}
               <span className="mx-2 text-[#596273]">•</span>
@@ -157,7 +157,7 @@ function HistoryCard({ item }: { item: HistoryItem }) {
             </p>
 
             {/* STATS */}
-            <div className="mt-10 flex items-center gap-14">
+            <div className="mt-6 sm:mt-10 flex flex-wrap items-center gap-6 sm:gap-14">
               <div>
                 <p
                   style={{ fontFamily: "Manrope, sans-serif" }}
@@ -168,7 +168,7 @@ function HistoryCard({ item }: { item: HistoryItem }) {
 
                 <p
                   style={{ fontFamily: "Manrope, sans-serif" }}
-                  className="mt-2 text-[18px] font-medium text-[#C1C1FF]"
+                  className="mt-2 text-base sm:text-[18px] font-medium text-[#C1C1FF]"
                 >
                   Read {item.pages} pages
                 </p>
@@ -184,7 +184,7 @@ function HistoryCard({ item }: { item: HistoryItem }) {
 
                 <p
                   style={{ fontFamily: "Manrope, sans-serif" }}
-                  className="mt-2 text-[18px] font-medium text-[#C1C1FF]"
+                  className="mt-2 text-base sm:text-[18px] font-medium text-[#C1C1FF]"
                 >
                   Finished Chapter 12
                 </p>
@@ -237,7 +237,7 @@ function HistoryCard({ item }: { item: HistoryItem }) {
 }
 function VelocityCard() {
   return (
-    <div className="rounded-md bg-white/[0.03] p-6 backdrop-blur-xl w-[70%]">
+    <div className="w-full rounded-xl border border-white/10 bg-white/[0.03] p-6 backdrop-blur-xl flex flex-col justify-between">
       <p 
       style={{ fontFamily: "Manrope, sans-serif" }}
       className="text-[12px] font-thin tracking-[2px] text-[#C7C4D7]/60">
@@ -296,7 +296,7 @@ function VelocityCard() {
 
 function AchievementCard() {
   return (
-    <div className="relative overflow-hidden rounded-md bg-linear-to-br from-indigo-500/15 to-purple-500/10 p-6 w-[30%]">
+    <div className="relative w-full overflow-hidden rounded-xl border border-indigo-400/20 bg-gradient-to-br from-indigo-500/15 to-purple-500/10 p-6 flex flex-col justify-center">
       <div className="absolute -right-7.5 -top-7.5 h-28 w-28 rounded-full bg-indigo-500/20 blur-3xl" />
 
       <div className="relative flex flex-col justify-center items-center">
@@ -335,12 +335,12 @@ export default function HistoryPage() {
         <div className="absolute bottom-[10%] right-[15%] h-[280px] w-[280px] rounded-full bg-purple-500/10 blur-3xl" />
       </div>
 
-      <div className="relative mx-auto max-w-6xl px-6 py-16">
+      <div className="relative mx-auto max-w-6xl px-4 sm:px-6 py-8 sm:py-16">
         <SectionHeading />
 
         {/* timeline */}
-        <div className="relative ml-5 border-l border-white/10 pl-8">
-          <div className="space-y-14">
+        <div className="relative ml-2 sm:ml-5 border-l border-white/10 pl-4 sm:pl-8">
+          <div className="space-y-8 sm:space-y-14">
             {historyData.map((item) => (
               <HistoryCard key={item.id} item={item} />
             ))}
@@ -348,7 +348,7 @@ export default function HistoryPage() {
         </div>
 
         {/* bottom cards */}
-        <div className="mt-20 ml-4 flex gap-6 md:flex-col-2">
+        <div className="mt-12 sm:mt-20 sm:ml-4 grid grid-cols-1 md:grid-cols-[2fr_1fr] gap-6">
           <VelocityCard />
           <AchievementCard />
         </div>

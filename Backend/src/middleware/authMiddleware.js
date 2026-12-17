@@ -1,6 +1,7 @@
 import { verifyToken } from "../utils/token.js";
 import { findUserById } from "../models/userModel.js";
 import { findAdminById } from "../models/adminModel.js";
+import { findActiveSessionByTokenFromDb } from "../models/sessionModel.js";
 
 export const optionalAuth = (req, res, next) => {
   const authHeader = req.headers.authorization;
@@ -19,7 +20,7 @@ export const optionalAuth = (req, res, next) => {
   return next();
 };
 
-export const requireAuth = (req, res, next) => {
+export const requireAuth = async (req, res, next) => {
   const authHeader = req.headers.authorization;
 
   if (!authHeader || !authHeader.startsWith("Bearer ")) {
@@ -30,6 +31,13 @@ export const requireAuth = (req, res, next) => {
 
   try {
     const decoded = verifyToken(token);
+    if (decoded.role !== "admin" && !decoded.adminId) {
+      const activeSession = await findActiveSessionByTokenFromDb(token);
+      if (!activeSession) {
+        return res.status(401).json({ message: "Session is inactive or logged out" });
+      }
+      req.session = activeSession;
+    }
     req.user = decoded;
     return next();
   } catch (error) {

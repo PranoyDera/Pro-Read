@@ -29,8 +29,10 @@ import {
   Calendar,
   AlertCircle,
   BookCopy,
-  Layers
+  Layers,
+  Menu
 } from 'lucide-react';
+import { SIDEBAR_TOGGLE_EVENT } from '@/app/Constants/Common';
 import { IconBooks, IconNotebook, IconSparkles } from '@tabler/icons-react';
 import { StoryCard } from '@/app/Components/Authors/StoryCard';
 import type { Story } from '@/app/Components/Authors';
@@ -563,16 +565,24 @@ export default function CreateStoryPage() {
       </div>
 
       {/* Header */}
-      <header className="relative z-10 border-b border-slate-800/80 bg-slate-950/60 backdrop-blur-md px-6 py-4 flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div className="p-2 rounded-[8px] bg-gradient-to-tr from-amber-500 to-amber-400 text-slate-950 font-bold shadow-lg shadow-amber-500/20">
+      <header className="relative z-10 border-b border-slate-800/80 bg-slate-950/60 backdrop-blur-md px-4 sm:px-6 py-3 sm:py-4 flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+          <button
+            type="button"
+            onClick={() => window.dispatchEvent(new Event(SIDEBAR_TOGGLE_EVENT))}
+            aria-label="Toggle sidebar"
+            className="p-2 rounded-full border border-white/10 bg-white/5 text-slate-200 hover:bg-white/10 lg:hidden cursor-pointer shrink-0"
+          >
+            <Menu className="w-4.5 h-4.5" />
+          </button>
+          <div className="p-2 rounded-[8px] bg-gradient-to-tr from-amber-500 to-amber-400 text-slate-950 font-bold shadow-lg shadow-amber-500/20 shrink-0">
             <IconSparkles className="w-5 h-5" />
           </div>
-          <div>
-            <h1 className="text-lg font-bold tracking-tight bg-gradient-to-r from-white via-slate-200 to-slate-400 bg-clip-text text-transparent">
+          <div className="min-w-0">
+            <h1 className="text-base sm:text-lg font-bold tracking-tight bg-gradient-to-r from-white via-slate-200 to-slate-400 bg-clip-text text-transparent truncate">
               Pro-Read Creator Studio
             </h1>
-            <p className="text-xs text-slate-400">Craft, curate, and publish your next masterpiece</p>
+            <p className="hidden sm:block text-xs text-slate-400 truncate">Craft, curate, and publish your next masterpiece</p>
           </div>
         </div>
 
@@ -586,7 +596,7 @@ export default function CreateStoryPage() {
       </header>
 
       {/* Main Content Area */}
-      <main className="relative z-10 max-w-6xl w-full mx-auto px-6 py-12 flex-1 flex flex-col justify-center">
+      <main className="relative z-10 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12 flex-1 flex flex-col justify-center">
         {/* Title Section */}
         <div className="text-center max-w-2xl mx-auto mb-14 space-y-3">
           <span className="px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/10 text-amber-400 border border-amber-500/20 inline-flex items-center gap-1.5">

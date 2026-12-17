@@ -5,7 +5,7 @@ import { X } from "lucide-react";
 import { useState } from "react";
 import { createPortal } from "react-dom";
 import Image from "next/image";
-import { login, signup } from "@/app/Service/AuthService";
+import { authService, login, signup } from "@/app/Service/AuthService";
 import { setAuthToken } from "@/app/api/api";
 import { Button } from "../ui/Button";
 import FormField, { PasswordField } from "./FormField";
@@ -376,7 +376,68 @@ export default function AuthModal({
                 <div className="flex gap-3">
                   <button
                     type="button"
-                    className="group relative flex-1 flex items-center justify-center gap-2.5 py-2.5 px-4 rounded-[5px] bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 hover:border-white/20 text-sm font-medium text-white/90 hover:text-white transition-all duration-200 shadow-sm hover:shadow-md hover:-translate-y-0.5 active:translate-y-0 backdrop-blur-md"
+                    disabled={isSubmitting}
+                    onClick={async () => {
+                      const clientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
+                      if (!clientId) {
+                        setStatusType("error");
+                        setStatusMessage("Google Sign-In is not configured (missing NEXT_PUBLIC_GOOGLE_CLIENT_ID).");
+                        return;
+                      }
+
+                      const loadGsiScript = () =>
+                        new Promise<void>((resolve, reject) => {
+                          if ((window as any).google?.accounts?.oauth2) {
+                            resolve();
+                            return;
+                          }
+                          const script = document.createElement("script");
+                          script.src = "https://accounts.google.com/gsi/client";
+                          script.async = true;
+                          script.defer = true;
+                          script.onload = () => resolve();
+                          script.onerror = () => reject(new Error("Failed to load Google Sign-In"));
+                          document.head.appendChild(script);
+                        });
+
+                      try {
+                        setStatusType("");
+                        setStatusMessage("");
+                        await loadGsiScript();
+                        const tokenClient = (window as any).google.accounts.oauth2.initTokenClient({
+                          client_id: clientId,
+                          scope: "openid email profile",
+                          callback: async (tokenResponse: { access_token?: string; error?: string }) => {
+                            if (tokenResponse.error || !tokenResponse.access_token) {
+                              setStatusType("error");
+                              setStatusMessage("Google sign-in was cancelled or failed.");
+                              return;
+                            }
+                            try {
+                              setIsSubmitting(true);
+                              const res = await authService.googleLogin({
+                                accessToken: tokenResponse.access_token,
+                              });
+                              if (res.token) {
+                                setAuthToken(res.token);
+                              }
+                              onClose();
+                              onSuccess?.();
+                            } catch (err: any) {
+                              setStatusType("error");
+                              setStatusMessage(err?.message || "Google login failed.");
+                            } finally {
+                              setIsSubmitting(false);
+                            }
+                          },
+                        });
+                        tokenClient.requestAccessToken();
+                      } catch (err: any) {
+                        setStatusType("error");
+                        setStatusMessage(err?.message || "Failed to initialize Google Sign-In.");
+                      }
+                    }}
+                    className="group relative flex-1 flex items-center justify-center gap-2.5 py-2.5 px-4 rounded-[5px] bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 hover:border-white/20 text-sm font-medium text-white/90 hover:text-white transition-all duration-200 shadow-sm hover:shadow-md hover:-translate-y-0.5 active:translate-y-0 backdrop-blur-md cursor-pointer disabled:opacity-50"
                   >
                     <Image
                       src="/icons/google.svg"
@@ -387,7 +448,7 @@ export default function AuthModal({
                     />
                     <span>Google</span>
                   </button>
-                  <button
+                  {/* <button
                     type="button"
                     className="group relative flex-1 flex items-center justify-center gap-2.5 py-2.5 px-4 rounded-[5px] bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 hover:border-white/20 text-sm font-medium text-white/90 hover:text-white transition-all duration-200 shadow-sm hover:shadow-md hover:-translate-y-0.5 active:translate-y-0 backdrop-blur-md"
                   >
@@ -399,7 +460,7 @@ export default function AuthModal({
                       className="transition-transform duration-200 group-hover:scale-110"
                     />
                     <span>Apple</span>
-                  </button>
+                  </button> */}
                 </div>
 
                 {/* FOOTER */}

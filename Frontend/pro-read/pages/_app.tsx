@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import { getAuthToken } from "@/app/api/api";
 import { authService, type AuthUser } from "@/app/Service/AuthService";
 import AuthModal from "@/app/Components/Auth/AuthModal";
+import HomeTopBar from "@/app/Components/Home/Topbar/HomeTopBar";
 import { Sidebar } from "@/app/Components/Layout/sidebar";
 import {
   AUTH_TOKEN_EVENT,
@@ -38,6 +39,12 @@ export default function App({ Component, pageProps }: AppProps) {
   const isAllowedUserRoute = USER_ALLOWED_ROUTES.has(router.pathname);
   const shouldShowSidebarLayout =
     isPublicRoute || isAllowedUserRoute || isAuthenticated;
+  const hideTopBarRoutes = new Set([
+    "/createStory",
+    "/createNew",
+    "/updateDraft/[id]",
+  ]);
+  const shouldShowTopBar = !hideTopBarRoutes.has(router.pathname);
 
   useEffect(() => {
     const syncAuthState = () => {
@@ -158,6 +165,7 @@ export default function App({ Component, pageProps }: AppProps) {
             />
 
             <main className="min-w-0 h-screen flex-1 overflow-y-auto">
+              {shouldShowTopBar ? <HomeTopBar /> : null}
               <Component {...pageProps} />
             </main>
           </div>

@@ -1,4 +1,8 @@
-import { API_ENDPOINTS } from "@/app/Constants/Common";
+import {
+  API_ENDPOINTS,
+  AUTH_TOKEN_EVENT,
+  AUTH_TOKEN_KEY,
+} from "@/app/Constants/Common";
 import axiosInstance from "@/app/api/api";
 
 export type LoginPayload = {
@@ -67,8 +71,65 @@ export const me = async (): Promise<{ user: AuthUser }> => {
   return response.data;
 };
 
+export const logout = async (): Promise<{ message: string }> => {
+  try {
+    const response = await axiosInstance.post<{ message: string }>(
+      API_ENDPOINTS.auth.logout
+    );
+    return response.data;
+  } finally {
+    if (typeof window !== "undefined") {
+      localStorage.removeItem(AUTH_TOKEN_KEY);
+      window.dispatchEvent(new Event(AUTH_TOKEN_EVENT));
+    }
+  }
+};
+
+export type UserSession = {
+  id: number;
+  user_id: number;
+  device_info: string | null;
+  ip_address: string | null;
+  is_active: boolean;
+  logged_in_at: string;
+  logged_out_at: string | null;
+  last_active_at: string;
+};
+
+export const getSessions = async (): Promise<{ sessions: UserSession[] }> => {
+  const response = await axiosInstance.get<{ sessions: UserSession[] }>(
+    API_ENDPOINTS.auth.sessions
+  );
+  return response.data;
+};
+
+export const revokeSession = async (
+  sessionId: number | string
+): Promise<{ message: string; session: UserSession }> => {
+  const response = await axiosInstance.post<{
+    message: string;
+    session: UserSession;
+  }>(API_ENDPOINTS.auth.revokeSession(sessionId));
+  return response.data;
+};
+
+export const googleLogin = async (payload: {
+  idToken?: string;
+  accessToken?: string;
+}): Promise<AuthResponse> => {
+  const response = await axiosInstance.post<AuthResponse>(
+    API_ENDPOINTS.auth.google,
+    payload
+  );
+  return response.data;
+};
+
 export const authService = {
   login,
   signup,
+  googleLogin,
   me,
+  logout,
+  getSessions,
+  revokeSession,
 };

@@ -14,6 +14,7 @@ import {
   Trophy,
   Layers,
   Database,
+  MonitorSmartphone,
 } from "lucide-react";
 import {
   Sidebar,
@@ -64,6 +65,11 @@ const navItems = [
     title: "Master Data",
     url: "/master-data-management",
     icon: Database,
+  },
+  {
+    title: "Session Management",
+    url: "/session-management",
+    icon: MonitorSmartphone,
   },
 ];
 

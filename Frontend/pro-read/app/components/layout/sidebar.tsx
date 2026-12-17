@@ -3,7 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/router";
-import type { ComponentType } from "react";
+import { useEffect, useState, type ComponentType } from "react";
 import {
   Bookmark,
   Compass,
@@ -15,11 +15,15 @@ import {
   PenSquare,
   Star,
   Users,
+  X,
 } from "lucide-react";
 
 import type { AuthUser } from "@/app/Service/AuthService";
 import { Button } from "@/app/Components/ui/Button";
-import { USER_ALLOWED_ROUTES } from "@/app/Constants/Common";
+import {
+  SIDEBAR_TOGGLE_EVENT,
+  USER_ALLOWED_ROUTES,
+} from "@/app/Constants/Common";
 import { cn } from "@/lib/utils";
 
 type NavItem = {
@@ -263,32 +267,76 @@ export function Sidebar({
   isAuthenticated,
   onProtectedRouteClick,
 }: SidebarProps) {
-  return (
-    <aside className="sticky top-0 hidden h-screen w-[252px] shrink-0 border-r border-white/6 bg-[#0b1223] px-4 py-5 lg:flex lg:flex-col">
-      <div className="flex items-center gap-2.5 px-2 pb-7">
-        {/* logo */}
-      </div>
+  const router = useRouter();
+  const [isMobileOpen, setIsMobileOpen] = useState(false);
 
-      <div className="space-y-7">
-        {getNavGroups().map((group, index) => (
-          <SidebarGroup
-            key={group.label ?? `group-${index}`}
-            group={group}
+  useEffect(() => {
+    const handleToggle = () => {
+      setIsMobileOpen((prev) => !prev);
+    };
+
+    window.addEventListener(SIDEBAR_TOGGLE_EVENT, handleToggle);
+    return () => {
+      window.removeEventListener(SIDEBAR_TOGGLE_EVENT, handleToggle);
+    };
+  }, []);
+
+  useEffect(() => {
+    setIsMobileOpen(false);
+  }, [router.asPath]);
+
+  return (
+    <>
+      {isMobileOpen ? (
+        <div
+          onClick={() => setIsMobileOpen(false)}
+          className="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm lg:hidden"
+        />
+      ) : null}
+
+      <aside
+        className={cn(
+          "h-screen w-[252px] shrink-0 border-r border-white/6 bg-[#0b1223] px-4 py-5 lg:sticky lg:top-0 lg:flex lg:flex-col",
+          isMobileOpen
+            ? "fixed inset-y-0 left-0 z-50 flex flex-col overflow-y-auto"
+            : "hidden"
+        )}
+      >
+        <div className="flex items-center justify-between gap-2.5 px-2 pb-7">
+          {/* logo */}
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            onClick={() => setIsMobileOpen(false)}
+            aria-label="Close sidebar"
+            className="ml-auto rounded-full text-slate-300 hover:bg-white/6 hover:text-white lg:hidden"
+          >
+            <X className="size-4.5" />
+          </Button>
+        </div>
+
+        <div className="space-y-7">
+          {getNavGroups().map((group, index) => (
+            <SidebarGroup
+              key={group.label ?? `group-${index}`}
+              group={group}
+              isAuthenticated={isAuthenticated}
+              onProtectedRouteClick={onProtectedRouteClick}
+            />
+          ))}
+        </div>
+
+        <div className="mt-auto space-y-3 pt-6">
+          {/* existing Reading Room button */}
+
+          <SidebarProfile
+            currentUser={currentUser}
             isAuthenticated={isAuthenticated}
             onProtectedRouteClick={onProtectedRouteClick}
           />
-        ))}
-      </div>
-
-      <div className="mt-auto space-y-3 pt-6">
-        {/* existing Reading Room button */}
-
-        <SidebarProfile
-          currentUser={currentUser}
-          isAuthenticated={isAuthenticated}
-          onProtectedRouteClick={onProtectedRouteClick}
-        />
-      </div>
-    </aside>
+        </div>
+      </aside>
+    </>
   );
 }
