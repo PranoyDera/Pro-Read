@@ -33,7 +33,12 @@ export default function SessionManagement() {
       const data = await getAllSessions();
       setSessions(data.sessions || []);
     } catch (error: any) {
-      toast.error(error?.message || "Failed to load sessions");
+      toast.add({
+        title: "Load Failed",
+        description: error?.message || "Failed to load sessions",
+        type: "error",
+        timeout: 4000,
+      });
     } finally {
       setIsLoading(false);
     }
@@ -50,7 +55,12 @@ export default function SessionManagement() {
       })
       .catch((error: any) => {
         if (isMounted) {
-          toast.error(error?.message || "Failed to load sessions");
+          toast.add({
+        title: "Load Failed",
+        description: error?.message || "Failed to load sessions",
+        type: "error",
+        timeout: 4000,
+      });
         }
       })
       .finally(() => {
@@ -71,9 +81,19 @@ export default function SessionManagement() {
       setSessions((prev) =>
         prev.map((s) => (s.id === sessionId ? { ...s, ...res.session } : s))
       );
-      toast.success("User session logged out");
+      toast.add({
+        title: "Session Logged Out",
+        description: "User session logged out",
+        type: "success",
+        timeout: 3000,
+      });
     } catch (error: any) {
-      toast.error(error?.message || "Failed to log out session");
+      toast.add({
+        title: "Logout Failed",
+        description: error?.message || "Failed to log out session",
+        type: "error",
+        timeout: 4000,
+      });
     } finally {
       setRevokingId(null);
     }

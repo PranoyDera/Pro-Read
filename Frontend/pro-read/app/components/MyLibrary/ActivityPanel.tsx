@@ -1,30 +1,36 @@
-export default function ActivityPanel() {
-  const data = [
-    {
-      title: "Echoes of Silence",
-      author: "Elena Miras",
-      progress: 32,
-      cover: "https://lh3.googleusercontent.com/aida-public/AB6AXuCWIDZFxQs8bnRTsmS4SU1YqXJbbZhvFAz8yvOQdeG9uXe9jHTzNYunfV-XFvb26jWww4A71iSHDmP4dbKsG9MIZD6o_xXrvl7X_ilskHLngTTBdnofyct7iTxFatcLLEbML7M-shwmMfqkXJogwlNXsdkTFpP4uyUgs-wg2Od_1TxQ3rfMHMPXG_Z5W74uGFm6M5vA1IFjGGD4Cxdb4h_OEaqLZTVlsZkgDqigVwHoa8j4jJNbS13rohPvGIJ--yQAZ3xvHoP7vPHY",
-    },
-    {
-      title: "Beyond the Grid",
-      author: "Marcus Thorne",
-      progress: 58,
-      cover: "https://lh3.googleusercontent.com/aida-public/AB6AXuCxDfmv2J-xdoch8_KQM43h1QuR3CimhsbwrrTFkD8DxuuqXt7yAO6vnEd5tgBx3Ydd7CcucitMP4vwIH6Liw3kq0Yl7MQec-ALEKGVRxxIYAf4qiWNKEKdEPsRFlBfDTqVneuzMjvmiHUO2b3ThnR2rjR-NyJAa2FcU33UFdiCQsfi9w0EguyHuRa_HkGObwKm8RkjbN_IjfPj38KhJVJPx52JhkqMVlMxVgXLE4mq4hju10KJWxpBzpiZE2nAhe3DC7DDwdoTO0vO",
-    },
-  ];
+"use client";
+
+import Link from "next/link";
+import type { LibraryBookItem } from "@/app/Service/LibraryService";
+
+type ActivityPanelProps = {
+  items: LibraryBookItem[];
+};
+
+export default function ActivityPanel({ items }: ActivityPanelProps) {
+  if (items.length === 0) {
+    return (
+      <div className="w-full lg:max-w-md rounded-md p-5 bg-[#1D2023] flex flex-col justify-center">
+        <p className="text-sm font-medium text-white">No secondary readings</p>
+        <p className="mt-1 text-xs text-gray-400">
+          Other stories you are actively reading will appear here.
+        </p>
+      </div>
+    );
+  }
 
   return (
     <div className="w-full lg:max-w-md flex flex-row lg:flex-col gap-3 sm:gap-6">
-      {data.map((item, i) => (
-        <div
-          key={i}
-          className="flex-1 min-w-0 rounded-md p-3.5 sm:p-5 bg-[#1D2023]"
+      {items.map((item) => (
+        <Link
+          key={item.id}
+          href={`/readStory/${item.id}`}
+          className="flex-1 min-w-0 rounded-md p-3.5 sm:p-5 bg-[#1D2023] hover:bg-[#23272b] transition-colors block"
         >
           {/* Top Section */}
           <div className="flex gap-4">
             {/* Cover */}
-            <div className="w-14 h-20 rounded-md overflow-hidden bg-[#0C0E12]">
+            <div className="w-14 h-20 rounded-md overflow-hidden bg-[#0C0E12] shrink-0">
               <img
                 src={item.cover}
                 alt={item.title}
@@ -33,20 +39,18 @@ export default function ActivityPanel() {
             </div>
 
             {/* Text */}
-            <div className="flex flex-col">
-              <h3 className="text-lg font-semibold text-white">
+            <div className="flex flex-col min-w-0">
+              <h3 className="text-base sm:text-lg font-semibold text-white truncate">
                 {item.title}
               </h3>
-              <p className="text-sm text-gray-400">
-                {item.author}
-              </p>
+              <p className="text-sm text-gray-400 truncate">{item.author}</p>
             </div>
           </div>
 
           {/* Progress Section */}
           <div className="mt-6">
             <div className="flex items-center gap-3">
-              <div className="flex-1 h-[3px] bg-[#2F343B] rounded-full">
+              <div className="flex-1 h-[3px] bg-[#2F343B] rounded-full overflow-hidden">
                 <div
                   className="h-full bg-[#BFAAFF] rounded-full"
                   style={{ width: `${item.progress}%` }}
@@ -57,7 +61,7 @@ export default function ActivityPanel() {
               </span>
             </div>
           </div>
-        </div>
+        </Link>
       ))}
     </div>
   );

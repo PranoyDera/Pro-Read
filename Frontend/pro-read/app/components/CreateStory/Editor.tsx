@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useRef, useEffect } from 'react';
+import { getGenres } from '@/app/Service/GenreService';
 import { 
   Type, 
   AlignLeft, 
@@ -123,23 +124,25 @@ export default function CreateStoryComponent({
   const [customGenreInput, setCustomGenreInput] = useState('');
   const [isGenreDropdownOpen, setIsGenreDropdownOpen] = useState(false);
 
-  const availableGenres = [
-    'Fantasy',
-    'Sci-Fi',
-    'Mystery',
-    'Thriller',
-    'Romance',
-    'Adventure',
-    'Horror',
-    'Historical Fiction',
-    'Cyberpunk',
-    'Dystopian',
-    'Supernatural',
-    'Drama',
-    'Poetry',
-    'Non-Fiction',
-    'Philosophy'
-  ];
+  const [availableGenres, setAvailableGenres] = useState<string[]>([]);
+
+  useEffect(() => {
+    let isMounted = true;
+    getGenres()
+      .then((res) => {
+        if (!isMounted) return;
+        const activeNames = (res.genres || [])
+          .filter((g) => g.is_active)
+          .map((g) => g.name);
+        setAvailableGenres(activeNames);
+      })
+      .catch(() => {
+        // Keep empty list on error
+      });
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   const handleToggleGenre = (genre: string) => {
     if (selectedGenres.includes(genre)) {

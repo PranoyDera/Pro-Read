@@ -958,3 +958,23 @@ export const getTopStoriesFromDb = async ({ days = null, limit = null } = {}) =>
 };
 
 
+
+export const getNewestStoriesFromDb = async (limit = 2) => {
+  const result = await pool.query(
+    `
+      SELECT
+        s.*,
+        u.name AS author_name
+      FROM stories s
+      LEFT JOIN users u ON u.id = s.author_id
+      WHERE s.status = 'published'
+        AND s.is_blocked = FALSE
+        AND s.is_deleted = FALSE
+      ORDER BY s.created_at DESC
+      LIMIT $1
+    `,
+    [limit]
+  );
+
+  return result.rows;
+};

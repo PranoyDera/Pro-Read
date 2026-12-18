@@ -9,6 +9,7 @@ import {
   getAuthorPublishedStories as getAuthorPublishedStoriesFromDb,
   getDraftById as getDraftByIdFromDb,
   getFeaturedStory as getFeaturedStoryFromDb,
+  getNewestStoriesFromDb,
   getPublishedStories as getPublishedStoriesFromDb,
   getStoryById as getStoryByIdFromDb,
   getStoryComments as getStoryCommentsFromDb,
@@ -278,6 +279,17 @@ export const getSingleStory = async (req, res) => {
     return res
       .status(500)
       .json({ message: "Failed to fetch story", error: error.message });
+  }
+};
+
+export const getNewestStories = async (_req, res) => {
+  try {
+    const stories = await getNewestStoriesFromDb(2);
+    return res.status(200).json({ stories });
+  } catch (error) {
+    return res
+      .status(500)
+      .json({ message: "Failed to fetch newest stories", error: error.message });
   }
 };
 

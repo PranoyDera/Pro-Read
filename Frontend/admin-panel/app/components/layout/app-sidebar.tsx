@@ -15,6 +15,7 @@ import {
   Layers,
   Database,
   MonitorSmartphone,
+  Tags,
 } from "lucide-react";
 import {
   Sidebar,
@@ -70,6 +71,11 @@ const navItems = [
     title: "Session Management",
     url: "/session-management",
     icon: MonitorSmartphone,
+  },
+  {
+    title: "Genre Management",
+    url: "/genre-management",
+    icon: Tags,
   },
 ];
 

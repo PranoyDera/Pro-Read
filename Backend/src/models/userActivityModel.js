@@ -94,10 +94,13 @@ export const getUserActivityByUserIdFromDb = async (userId) => {
       SELECT
         ua.*,
         s.title AS story_title,
-        s.cover_image AS story_cover,
-        s.genre AS story_genre
+        s.description AS story_description,
+        s.cover_pic AS story_cover,
+        s.genre AS story_genre,
+        u.name AS author_name
       FROM user_activity ua
       INNER JOIN stories s ON s.id = ua.story_id
+      LEFT JOIN users u ON u.id = s.author_id
       WHERE ua.user_id = $1
       ORDER BY ua.last_read_at DESC
     `,
@@ -125,4 +128,26 @@ export const getUserActivityStatsFromDb = async (userId) => {
   );
 
   return result.rows[0];
+};
+
+/**
+ * Get daily pages read over the past 7 days for the velocity chart.
+ */
+export const getWeeklyReadingVelocityFromDb = async (userId) => {
+  const result = await pool.query(
+    `
+      SELECT
+        EXTRACT(ISODOW FROM last_read_at)::INT AS iso_dow,
+        TRIM(TO_CHAR(last_read_at, 'Day')) AS day_name,
+        COALESCE(SUM(pages_read), 0)::INT AS pages_read
+      FROM user_activity
+      WHERE user_id = $1
+        AND last_read_at >= NOW() - INTERVAL '7 days'
+      GROUP BY iso_dow, day_name
+      ORDER BY iso_dow ASC
+    `,
+    [userId]
+  );
+
+  return result.rows;
 };

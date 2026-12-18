@@ -43,6 +43,7 @@ export const API_ENDPOINTS = {
     report: (id: string | number) => `/api/stories/${id}/report`,
     block: (id: string | number) => `/api/stories/${id}/block`,
     featured: "/api/stories/featured",
+    newest: "/api/stories/newest",
     top: "/api/stories/top",
     topConfig: "/api/stories/top/config",
   },
@@ -61,5 +62,15 @@ export const API_ENDPOINTS = {
   },
   activity: {
     base: "/api/activity",
+  },
+  history: {
+    base: "/api/history",
+  },
+  library: {
+    base: "/api/library",
+  },
+  genres: {
+    base: "/api/genres",
+    top: "/api/genres/top",
   },
 } as const;

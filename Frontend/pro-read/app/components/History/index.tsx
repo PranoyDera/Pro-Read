@@ -1,65 +1,18 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Image from "next/image";
-import { BookOpen, Clock3, Flame, ChevronRight, Sparkles } from "lucide-react";
+import Link from "next/link";
+import { BookOpen, ChevronRight } from "lucide-react";
+import { getAuthToken } from "@/app/api/api";
+import {
+  getReadingHistory,
+  type HistoryResponse,
+  type HistoryTimelineItem,
+} from "@/app/Service/HistoryService";
 
-type HistoryItem = {
-  id: number;
-  date: string;
-  title: string;
-  author: string;
-  description: string;
-  progress: number;
-  pages: number;
-  duration: string;
-  cover: string;
-  genre: string;
-};
-
-const historyData: HistoryItem[] = [
-  {
-    id: 1,
-    date: "October 2025 · Week 42",
-    title: "The Architecture of Silence",
-    author: "Julian Sterling",
-    description:
-      "Philosophical fiction exploring memory, solitude and forgotten cities.",
-    progress: 74,
-    pages: 412,
-    duration: "18h 12m",
-    cover:
-      "https://lh3.googleusercontent.com/aida-public/AB6AXuC9zILgjxjlUxF8VFLQGElLWd3rDRyjdgSFwDJBYOQIy2FqwDIgPj0CS2J7zrL1OOfyAnfmFxdbsifbkd4NU2s4PYd-VBnxEKDClvHdkHmmQ1JCA0vcVUWlWwGWBu27k82aYbBMP1HG-4VMBNmYU89U9841sY7CXfB5sf4fEXdnkx0_BzxE9Q7Mi_NSsUh1EoCGhh5GUWmkhqVAsKi7cPhlGDLaePZZL4bHMJ-037afw4W7qA5RDWdTTnHnjxY7InRgmkjoRbMiD0C0",
-    genre: "Midnight Session",
-  },
-  {
-    id: 2,
-    date: "October 2025 · Week 41",
-    title: "Ethereal Mechanics",
-    author: "Dr. Aislynn Roe",
-    description:
-      "A surreal science chronicle weaving cosmic physics with human emotion.",
-    progress: 52,
-    pages: 329,
-    duration: "9h 38m",
-    cover:
-      "https://lh3.googleusercontent.com/aida-public/AB6AXuCRQFmc2EpnN-kMjEAWqJ8D5MFVgrPmMA6VcauE7KXTykO-zQg1JBiV8NAJ4k5H3Zdm88vQr_CZ5T7Y7vvZqCq4aaMBLDOQFU68j_oPPbWUourhaFSKqvbzviDfUJAzVR1u5SCg0haiPLBtXGhwxRUHlnVCLAzfmMekzUBA4FyNa2-XKw_uob9DfmBf35-DP8A-mlrRd7YVv8O2d9afNISMs7O73-LJ0U8d0k1BT0B4GXK5U-JDj8Wov_95KLbXjwTll7FcNFsdWYXF",
-    genre: "Commute Reflection",
-  },
-  {
-    id: 3,
-    date: "October 2025 · Week 40",
-    title: "The Midnight Archive",
-    author: "Evangeline Holt",
-    description:
-      "An atmospheric mystery hidden beneath a forgotten underground library.",
-    progress: 100,
-    pages: 504,
-    duration: "23h 21m",
-    cover:
-      "https://lh3.googleusercontent.com/aida-public/AB6AXuAgpanRUIJIU3F5w0sTqHcvQbSdxyX6RNnyeJltLZKKryCILK5fcMd0KTclX6Mv1RTKzDvEvq0DZSKY70jRbTnd5Vs3Dp7dGQ66A-pHR2REj8hghaiUaGLyU4z8DRbVK2IACphjWxeipQvojf7GNlG0cWNqgPOPURxeTkp6zp7iTsnbb4FBv1u5kFIkBA_gXHE2rfZ-jscrR8d1hTIkBW1mznHsJ36CLKiBKSJH9sU3rfQDoolT8J2CQM2DQSambnZc6njXv8tiIt_v",
-    genre: "Deep Focus",
-  },
-];
+const FALLBACK_COVER =
+  "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=600&q=80";
 
 function SectionHeading() {
   return (
@@ -107,12 +60,15 @@ function ReadingProgress({ value }: { value: number }) {
   );
 }
 
-function HistoryCard({ item }: { item: HistoryItem }) {
+function HistoryCard({ item }: { item: HistoryTimelineItem }) {
   return (
     <div className="relative pl-6 sm:pl-10">
       <TimelineDot />
 
-      <div className="group relative overflow-hidden rounded-xl border border-white/5 bg-[#0b1019] p-4 sm:px-7 sm:py-6 shadow-[0_0_0_1px_rgba(255,255,255,0.02),0_20px_60px_rgba(0,0,0,0.55)] transition-all duration-300 hover:border-[#31456d]">
+      <Link
+        href={`/readStory/${item.id}`}
+        className="group block relative overflow-hidden rounded-xl border border-white/5 bg-[#0b1019] p-4 sm:px-7 sm:py-6 shadow-[0_0_0_1px_rgba(255,255,255,0.02),0_20px_60px_rgba(0,0,0,0.55)] transition-all duration-300 hover:border-[#31456d]"
+      >
         {/* SUBTLE GLOW */}
         <div className="absolute -left-16 top-1/2 h-52 w-52 -translate-y-1/2 rounded-full bg-blue-500/5 blur-3xl" />
 
@@ -153,7 +109,7 @@ function HistoryCard({ item }: { item: HistoryItem }) {
             >
               {item.author}
               <span className="mx-2 text-[#596273]">•</span>
-              <span>Philosophy</span>
+              <span>{item.genre}</span>
             </p>
 
             {/* STATS */}
@@ -170,7 +126,7 @@ function HistoryCard({ item }: { item: HistoryItem }) {
                   style={{ fontFamily: "Manrope, sans-serif" }}
                   className="mt-2 text-base sm:text-[18px] font-medium text-[#C1C1FF]"
                 >
-                  Read {item.pages} pages
+                  Read {item.pages} {item.pages === 1 ? "page" : "pages"}
                 </p>
               </div>
 
@@ -186,7 +142,7 @@ function HistoryCard({ item }: { item: HistoryItem }) {
                   style={{ fontFamily: "Manrope, sans-serif" }}
                   className="mt-2 text-base sm:text-[18px] font-medium text-[#C1C1FF]"
                 >
-                  Finished Chapter 12
+                  {item.isCompleted ? "Completed Story" : `${item.progress}% Completed`}
                 </p>
               </div>
 
@@ -220,22 +176,27 @@ function HistoryCard({ item }: { item: HistoryItem }) {
           <div className="relative shrink-0">
             <div className="relative overflow-hidden rounded-md bg-black">
               <Image
-                src={item.cover}
+                src={item.cover || FALLBACK_COVER}
                 alt={item.title}
                 width={170}
                 height={230}
-                className="rounded-md h-[180px] w-[120px] w- object-cover"
+                unoptimized
+                className="rounded-md h-[180px] w-[120px] object-cover"
               />
 
               <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
             </div>
           </div>
         </div>
-      </div>
+      </Link>
     </div>
   );
 }
-function VelocityCard() {
+function VelocityCard({
+  velocity,
+}: {
+  velocity: HistoryResponse["velocity"];
+}) {
   return (
     <div className="w-full rounded-xl border border-white/10 bg-white/[0.03] p-6 backdrop-blur-xl flex flex-col justify-between">
       <p 
@@ -247,27 +208,22 @@ function VelocityCard() {
       <div className="mt-5 flex items-end gap-2">
         <span 
         style={{ fontFamily: "Manrope, sans-serif" }}
-        className="text-5xl font-bold text-white">244</span>
+        className="text-5xl font-bold text-white">
+          {velocity.pagesThisWeek}
+        </span>
         <span 
         style={{ fontFamily: "Manrope, sans-serif" }}
         className="mb-1 text-sm font-light text-[#C7C4D7]">Pages this week</span>
       </div>
 
-      <div className="flex scale-y-[-1] items-end gap-2 mt-8">
-        {[
-          { h: "h-8", active: false },
-          { h: "h-16", active: false },
-          { h: "h-11", active: false },
-          { h: "h-22", active: true },
-          { h: "h-14", active: false },
-          { h: "h-9", active: false },
-          { h: "h-14", active: false },
-        ].map((bar, index) => (
+      <div className="flex scale-y-[-1] items-end gap-2 mt-8 h-24">
+        {velocity.bars.map((bar, index) => (
           <div
-            key={index}
+            key={bar.day || index}
+            title={`${bar.day}: ${bar.pages} pages`}
+            style={{ height: `${Math.round(bar.ratio * 88)}px` }}
             className={`
         relative w-[12px] overflow-hidden rounded-full
-        ${bar.h}
         ${
           bar.active
             ? "bg-[#C7C4D7] shadow-[0_0_18px_rgba(193,193,255,0.45)]"
@@ -287,14 +243,20 @@ function VelocityCard() {
       <p 
       style={{ fontFamily: "Manrope, sans-serif" }}
       className="mt-6 text-[12px] font-thin text-[#C7C4D7]/40 ml-auto">
-        Activiy Peaked on Wednesday
+        {velocity.pagesThisWeek > 0
+          ? `Activity Peaked on ${velocity.peakDay}`
+          : "Start reading to track your weekly velocity"}
       </p>
       </div>
     </div>
   );
 }
 
-function AchievementCard() {
+function AchievementCard({
+  achievement,
+}: {
+  achievement: HistoryResponse["achievement"];
+}) {
   return (
     <div className="relative w-full overflow-hidden rounded-xl border border-indigo-400/20 bg-gradient-to-br from-indigo-500/15 to-purple-500/10 p-6 flex flex-col justify-center">
       <div className="absolute -right-7.5 -top-7.5 h-28 w-28 rounded-full bg-indigo-500/20 blur-3xl" />
@@ -312,20 +274,113 @@ function AchievementCard() {
 
         <div>
         <p className="mt-3 text-sm leading-7 text-slate-300 text-center">
-          You’ve completed 12 volumes in your metaphysical fiction collection.
+          You’ve completed {achievement.completedStories}{" "}
+          {achievement.completedStories === 1 ? "volume" : "volumes"} across{" "}
+          {achievement.totalStoriesRead}{" "}
+          {achievement.totalStoriesRead === 1 ? "story" : "stories"} read.
         </p>
         </div>
 
-        <button className="mt-8 flex items-center gap-2 text-sm text-indigo-200 transition hover:text-white">
-          VIEW BADGE
+        <Link
+          href="/discover"
+          className="mt-8 flex items-center gap-2 text-sm text-indigo-200 transition hover:text-white"
+        >
+          EXPLORE MORE
           <ChevronRight className="size-4" />
-        </button>
+        </Link>
       </div>
     </div>
   );
 }
 
+const DEFAULT_VELOCITY: HistoryResponse["velocity"] = {
+  pagesThisWeek: 0,
+  peakDay: "No activity yet",
+  bars: [
+    { day: "Monday", pages: 0, active: false, ratio: 0.25 },
+    { day: "Tuesday", pages: 0, active: false, ratio: 0.25 },
+    { day: "Wednesday", pages: 0, active: false, ratio: 0.25 },
+    { day: "Thursday", pages: 0, active: false, ratio: 0.25 },
+    { day: "Friday", pages: 0, active: false, ratio: 0.25 },
+    { day: "Saturday", pages: 0, active: false, ratio: 0.25 },
+    { day: "Sunday", pages: 0, active: false, ratio: 0.25 },
+  ],
+};
+
 export default function HistoryPage() {
+  const [history, setHistory] = useState<HistoryTimelineItem[]>([]);
+  const [velocity, setVelocity] = useState<HistoryResponse["velocity"]>(DEFAULT_VELOCITY);
+  const [achievement, setAchievement] = useState<HistoryResponse["achievement"]>({
+    completedStories: 0,
+    totalStoriesRead: 0,
+    totalPagesRead: 0,
+  });
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    let isMounted = true;
+
+    if (!getAuthToken()) {
+      setIsLoading(false);
+      return;
+    }
+
+    getReadingHistory()
+      .then((data) => {
+        if (!isMounted) return;
+        setHistory(data.history || []);
+        setVelocity(data.velocity || DEFAULT_VELOCITY);
+        setAchievement(
+          data.achievement || {
+            completedStories: 0,
+            totalStoriesRead: 0,
+            totalPagesRead: 0,
+          }
+        );
+      })
+      .catch(() => {
+        // Keep empty state on error
+      })
+      .finally(() => {
+        if (isMounted) {
+          setIsLoading(false);
+        }
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  const renderTimeline = () => {
+    if (isLoading) {
+      return (
+        <div className="rounded-xl border border-white/10 bg-[#0b1019] p-8 text-center text-sm text-slate-400">
+          Loading your reading journey...
+        </div>
+      );
+    }
+
+    if (history.length === 0) {
+      return (
+        <div className="rounded-xl border border-white/10 bg-[#0b1019] p-8 text-center">
+          <p className="text-base font-medium text-white">No reading history yet</p>
+          <p className="mt-2 text-sm text-slate-400">
+            Stories you open and read will appear here automatically.
+          </p>
+          <Link
+            href="/discover"
+            className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-indigo-300 hover:text-indigo-200"
+          >
+            Discover stories <ChevronRight className="size-4" />
+          </Link>
+        </div>
+      );
+    }
+
+    return history.map((item) => <HistoryCard key={item.id} item={item} />);
+  };
+
   return (
     <main className="min-h-screen bg-[#070B14] text-white">
       {/* background glow */}
@@ -340,17 +395,13 @@ export default function HistoryPage() {
 
         {/* timeline */}
         <div className="relative ml-2 sm:ml-5 border-l border-white/10 pl-4 sm:pl-8">
-          <div className="space-y-8 sm:space-y-14">
-            {historyData.map((item) => (
-              <HistoryCard key={item.id} item={item} />
-            ))}
-          </div>
+          <div className="space-y-8 sm:space-y-14">{renderTimeline()}</div>
         </div>
 
         {/* bottom cards */}
         <div className="mt-12 sm:mt-20 sm:ml-4 grid grid-cols-1 md:grid-cols-[2fr_1fr] gap-6">
-          <VelocityCard />
-          <AchievementCard />
+          <VelocityCard velocity={velocity} />
+          <AchievementCard achievement={achievement} />
         </div>
       </div>
     </main>

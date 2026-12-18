@@ -9,6 +9,7 @@ import {
   getFeaturedStory,
   getMyDrafts,
   getMyPublishedStories,
+  getNewestStories,
   getPublishedStories,
   getSingleDraft,
   getSingleStory,
@@ -27,6 +28,7 @@ import { uploadStoryCover } from "../middleware/uploadMiddleware.js";
 const storyRouter = Router();
 
 storyRouter.get("/", getPublishedStories);
+storyRouter.get("/newest", getNewestStories);
 storyRouter.get("/featured", getFeaturedStory);
 storyRouter.get("/top", getTopStories);
 storyRouter.get("/top/config", getTopStoriesSettings);

@@ -12,6 +12,7 @@ import { createCuratedCollectionsTable } from "./models/curatedCollectionModel.j
 import { createStaffPicksTable } from "./models/staffPicksModel.js";
 import { createUserActivityTable } from "./models/userActivityModel.js";
 import { createSessionsTable } from "./models/sessionModel.js";
+import { createGenresTable } from "./models/genreModel.js";
 import authRouter from "./routes/authRoutes.js";
 import userRouter from "./routes/userRoutes.js";
 import achievementsRouter from "./routes/achievementsRoutes.js";
@@ -22,6 +23,9 @@ import curatedCollectionRouter from "./routes/curatedCollectionRoutes.js";
 import staffPicksRouter from "./routes/staffPicksRoutes.js";
 import userActivityRouter from "./routes/userActivityRoutes.js";
 import sessionRouter from "./routes/sessionRoutes.js";
+import historyRouter from "./routes/historyRoutes.js";
+import libraryRouter from "./routes/libraryRoutes.js";
+import genreRouter from "./routes/genreRoutes.js";
 
 dotenv.config();
 
@@ -44,6 +48,9 @@ app.use("/api/curated-collection", curatedCollectionRouter);
 app.use("/api/staff-picks", staffPicksRouter);
 app.use("/api/activity", userActivityRouter);
 app.use("/api/sessions", sessionRouter);
+app.use("/api/history", historyRouter);
+app.use("/api/library", libraryRouter);
+app.use("/api/genres", genreRouter);
 
 app.use((req, res) => {
   res.status(404).json({ message: "Route not found" });
@@ -71,6 +78,7 @@ const startServer = async () => {
 
     await createUserActivityTable();
     await createSessionsTable();
+    await createGenresTable();
 
     await createStaffPicksTable();
 
