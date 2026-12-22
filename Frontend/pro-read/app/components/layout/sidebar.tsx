@@ -51,8 +51,8 @@ const getNavGroups = (): NavGroup[] => [
   {
     label: "Community",
     items: [
-      { label: "The Circle", href: "#", icon: Users },
-      { label: "Challenges", href: "#", icon: Star },
+      { label: "The Circle", href: "/circle", icon: Users },
+      { label: "Challenges", href: "/challenges", icon: Star },
     ],
   },
 ];

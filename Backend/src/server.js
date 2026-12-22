@@ -13,6 +13,7 @@ import { createStaffPicksTable } from "./models/staffPicksModel.js";
 import { createUserActivityTable } from "./models/userActivityModel.js";
 import { createSessionsTable } from "./models/sessionModel.js";
 import { createGenresTable } from "./models/genreModel.js";
+import { createChallengesTable } from "./models/challengeModel.js";
 import authRouter from "./routes/authRoutes.js";
 import userRouter from "./routes/userRoutes.js";
 import achievementsRouter from "./routes/achievementsRoutes.js";
@@ -26,6 +27,7 @@ import sessionRouter from "./routes/sessionRoutes.js";
 import historyRouter from "./routes/historyRoutes.js";
 import libraryRouter from "./routes/libraryRoutes.js";
 import genreRouter from "./routes/genreRoutes.js";
+import challengeRouter from "./routes/challengeRoutes.js";
 
 dotenv.config();
 
@@ -51,6 +53,7 @@ app.use("/api/sessions", sessionRouter);
 app.use("/api/history", historyRouter);
 app.use("/api/library", libraryRouter);
 app.use("/api/genres", genreRouter);
+app.use("/api/challenges", challengeRouter);
 
 app.use((req, res) => {
   res.status(404).json({ message: "Route not found" });
@@ -79,6 +82,7 @@ const startServer = async () => {
     await createUserActivityTable();
     await createSessionsTable();
     await createGenresTable();
+    await createChallengesTable();
 
     await createStaffPicksTable();
 

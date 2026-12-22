@@ -237,7 +237,7 @@ export default function MyProfileComponent() {
       )}
 
       {/* COVER PHOTO & PROFILE HEADER */}
-      <div className="relative mb-12 w-full rounded-2xl overflow-hidden border border-white/10 bg-[#0b1223] shadow-2xl">
+      <div className="relative isolate z-0 mb-12 w-full rounded-2xl overflow-hidden border border-white/10 bg-[#0b1223] shadow-2xl">
         {/* HIDDEN FILE INPUT FOR COVER UPLOAD */}
         <input
           id="cover-photo-upload-input"

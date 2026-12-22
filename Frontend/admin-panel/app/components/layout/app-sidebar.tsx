@@ -16,6 +16,7 @@ import {
   Database,
   MonitorSmartphone,
   Tags,
+  Flame,
 } from "lucide-react";
 import {
   Sidebar,
@@ -76,6 +77,11 @@ const navItems = [
     title: "Genre Management",
     url: "/genre-management",
     icon: Tags,
+  },
+  {
+    title: "Challenge Management",
+    url: "/challenge-management",
+    icon: Flame,
   },
 ];
 

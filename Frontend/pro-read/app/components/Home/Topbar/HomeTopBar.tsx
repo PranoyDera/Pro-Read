@@ -43,7 +43,7 @@ export default function HomeTopBar() {
 
   return (
     <>
-      <header className="sticky top-0 z-20 border-b border-white/6 bg-[#0b1020]/90 backdrop-blur-xl">
+      <header className="sticky top-0 z-30 border-b border-white/6 bg-[#0b1020]/90 backdrop-blur-xl">
         <div className="flex items-center justify-between gap-2 px-3 py-3 sm:gap-3 sm:px-4 md:px-8">
           <Button
             variant="ghost"

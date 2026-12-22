@@ -73,4 +73,11 @@ export const API_ENDPOINTS = {
     base: "/api/genres",
     top: "/api/genres/top",
   },
+  challenges: {
+    base: "/api/challenges",
+    single: (id: string | number) => `/api/challenges/${id}`,
+    join: (id: string | number) => `/api/challenges/${id}/join`,
+    leave: (id: string | number) => `/api/challenges/${id}/leave`,
+    progress: (id: string | number) => `/api/challenges/${id}/progress`,
+  },
 } as const;
